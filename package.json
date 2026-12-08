@@ -1,0 +1,22 @@
+{
+  "name": "ma-inspect",
+  "version": "1.0.0",
+  "description": "MA x BDMS Preventive Maintenance Inspection App",
+  "private": true,
+  "scripts": {
+    "prepare:www": "node prepare-www.mjs",
+    "cap:init": "npm run prepare:www && npx cap add android",
+    "cap:sync": "npm run prepare:www && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
