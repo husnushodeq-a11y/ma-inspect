@@ -1,11 +1,11 @@
 {
-  "name": "MA × BDMS Inspect — Preventive Maintenance",
+  "name": "MA Inspect - PT Mitrabara Adiperdana Tbk",
   "short_name": "MA Inspect",
-  "description": "Sistem Inspeksi Preventif PT Mitrabara Adiperdana Tbk & PT Baradinamika Muda Sukses",
+  "description": "Aplikasi Inspeksi Preventif PT Mitrabara Adiperdana Tbk",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#3a090d",
-  "theme_color": "#7f1d1d",
+  "background_color": "#680f14",
+  "theme_color": "#d4232b",
   "orientation": "any",
   "icons": [
     {
