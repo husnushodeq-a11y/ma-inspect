@@ -1,7 +1,7 @@
 {
   "name": "ma-inspect",
-  "version": "1.0.0",
-  "description": "MA x BDMS Preventive Maintenance Inspection App",
+  "version": "1.2.0",
+  "description": "PT Mitrabara Adiperdana Tbk Preventive Maintenance Inspection App",
   "private": true,
   "scripts": {
     "prepare:www": "node prepare-www.mjs",
