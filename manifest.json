@@ -4,8 +4,8 @@
   "description": "Sistem Inspeksi Preventif PT Mitrabara Adiperdana Tbk & PT Baradinamika Muda Sukses",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#1d4ed8",
+  "background_color": "#3a090d",
+  "theme_color": "#7f1d1d",
   "orientation": "any",
   "icons": [
     {
