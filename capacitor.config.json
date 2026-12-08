@@ -1,0 +1,8 @@
+{
+  "appId": "com.bdms.mainspect",
+  "appName": "MA Inspect",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
