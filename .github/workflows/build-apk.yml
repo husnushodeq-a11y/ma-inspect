@@ -37,16 +37,33 @@ jobs:
           for d in android/app/src/main/res/mipmap-*; do
             [ -d "$d" ] && cp logo-ma.png "$d/ic_launcher.png" && cp logo-ma.png "$d/ic_launcher_round.png"
           done
+          VCODE=$((10 + ${{ github.run_number }}))
+          VNAME="1.2.${{ github.run_number }}"
+          sed -i "s/versionCode 1/versionCode $VCODE/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"$VNAME\"/" android/app/build.gradle
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Decode Release Keystore & Build Signed APK
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > android/app/release-key.p12
+          keytool -list -keystore android/app/release-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASS"
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/release-key.p12" \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASS"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
 
-      - name: Upload APK Artifact
+      - name: Upload Signed APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MA-Inspect-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
