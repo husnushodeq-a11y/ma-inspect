@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7f1d1d">
+<meta name="theme-color" content="#d4232b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MA Inspect">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./logo-ma.png">
 <link rel="apple-touch-icon" href="./logo-ma.png">
-<title>MA × BDMS Inspect — Sistem Inspeksi Preventif</title>
+<title>MA Inspect — PT Mitrabara Adiperdana Tbk</title>
 <style>
 :root{
   --bg:#f5f6f8;--bg2:#e5e7eb;--card:#ffffff;--tx:#18181b;--tx2:#3f3f46;--mu:#71717a;
-  --pr:#991b1b;--pr2:#7f1d1d;--ind:#b91c1c;--prs:#fef2f2;--prb:#fecaca;--ink:#1c1917;
-  --ok:#059669;--oks:#ecfdf5;--wa:#d97706;--was:#fffbeb;--ng:#dc2626;--ngs:#fef2f2;
+  --pr:#d4232b;--pr2:#a3161d;--ind:#e0343c;--prs:#fdebec;--prb:#f9b4b8;--ink:#1c1917;
+  --ok:#059669;--oks:#ecfdf5;--wa:#d97706;--was:#fffbeb;--ng:#d4232b;--ngs:#fdebec;
   --bd:#e4e4e7;--sh:0 2px 8px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.04);
-  --sh2:0 14px 32px -8px rgba(127,29,29,.22),0 6px 14px -4px rgba(15,23,42,.08);
+  --sh2:0 14px 32px -8px rgba(212,35,43,.22),0 6px 14px -4px rgba(15,23,42,.08);
   --side-w:270px;--top-h:60px;--ease:cubic-bezier(.22,1,.36,1);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0d0b0d;--bg2:#1b161b;--card:#171318;--tx:#f4f4f5;--tx2:#d4d4d8;--mu:#a1a1aa;
-    --pr:#ef4444;--pr2:#b91c1c;--ind:#dc2626;--prs:#3b0d0d;--prb:#7f1d1d;--ink:#f4f4f5;
+    --pr:#e63941;--pr2:#d4232b;--ind:#f04850;--prs:#3b0d10;--prb:#7f1d1d;--ink:#f4f4f5;
     --ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#451a03;--ng:#f87171;--ngs:#450a0a;
     --bd:#272029;--sh:0 2px 6px rgba(0,0,0,.35);--sh2:0 14px 30px rgba(0,0,0,.55);
   }
 }
 :root[data-theme="dark"]{
   --bg:#0d0b0d;--bg2:#1b161b;--card:#171318;--tx:#f4f4f5;--tx2:#d4d4d8;--mu:#a1a1aa;
-  --pr:#ef4444;--pr2:#b91c1c;--ind:#dc2626;--prs:#3b0d0d;--prb:#7f1d1d;--ink:#f4f4f5;
+  --pr:#e63941;--pr2:#d4232b;--ind:#f04850;--prs:#3b0d10;--prb:#7f1d1d;--ink:#f4f4f5;
   --ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#451a03;--ng:#f87171;--ngs:#450a0a;
   --bd:#272029;--sh:0 2px 6px rgba(0,0,0,.35);--sh2:0 14px 30px rgba(0,0,0,.55);
 }
@@ -47,31 +47,29 @@ button:active{transform:scale(.97)}
 /* Entrance Splash Animation */
 #splash{
   position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 34%,#991b1b 0%,#450a0c 52%,#110809 100%);
-  color:#fff;padding:24px;overflow:hidden;transition:opacity .42s var(--ease),transform .42s var(--ease);
+  background:radial-gradient(circle at 50% 34%,#d4232b 0%,#680f14 54%,#180607 100%);
+  color:#fff;padding:24px;overflow:hidden;transition:opacity .45s var(--ease),transform .45s var(--ease);
 }
-#splash.hide{opacity:0;transform:scale(1.05);pointer-events:none}
+#splash.hide{opacity:0;transform:scale(1.06);pointer-events:none}
 .sp-bg{
   position:absolute;inset:0;opacity:.14;pointer-events:none;
-  background-image:repeating-linear-gradient(45deg,transparent,transparent 18px,rgba(255,255,255,.18) 18px,rgba(255,255,255,.18) 20px);
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 18px,rgba(255,255,255,.2) 18px,rgba(255,255,255,.2) 20px);
   animation:spMove 14s linear infinite;
 }
 @keyframes spMove{from{background-position:0 0}to{background-position:80px 80px}}
 .sp-ring{
-  position:relative;display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:24px;
-  background:rgba(255,255,255,.96);box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.3);
-  animation:spLogo .7s cubic-bezier(.34,1.56,.64,1) both;
+  position:relative;display:flex;align-items:center;justify-content:center;padding:18px 26px;border-radius:24px;
+  background:#ffffff;box-shadow:0 22px 52px rgba(0,0,0,.42),0 0 0 6px rgba(255,255,255,.14);
+  animation:spLogo .75s cubic-bezier(.34,1.56,.64,1) both;
 }
-.sp-ring img{height:44px;width:auto;object-fit:contain}
-.sp-x{color:#991b1b;font:800 16px/1 inherit;opacity:.55}
-@keyframes spLogo{from{opacity:0;transform:scale(.55) translateY(20px)}to{opacity:1;transform:none}}
-.sp-title{margin-top:22px;font-size:21px;font-weight:800;letter-spacing:.3px;text-align:center;animation:spUp .55s .22s var(--ease) both}
-.sp-sub{margin-top:4px;font-size:12.5px;color:rgba(255,255,255,.8);text-align:center;animation:spUp .55s .34s var(--ease) both}
+.sp-ring img{height:52px;width:auto;object-fit:contain;display:block}
+@keyframes spLogo{from{opacity:0;transform:scale(.5) translateY(22px)}to{opacity:1;transform:none}}
+.sp-title{margin-top:24px;font-size:20px;font-weight:800;letter-spacing:.4px;text-align:center;animation:spUp .55s .22s var(--ease) both}
+.sp-sub{margin-top:4px;font-size:12.5px;color:rgba(255,255,255,.85);text-align:center;animation:spUp .55s .34s var(--ease) both}
 @keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.sp-bar{width:170px;height:4px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:24px;animation:spUp .4s .38s var(--ease) both}
-.sp-bar>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fca5a5,#ffffff);animation:spLoad 1.05s .2s var(--ease) forwards}
+.sp-bar{width:176px;height:4px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin-top:24px;animation:spUp .4s .38s var(--ease) both}
+.sp-bar>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fecaca,#ffffff);animation:spLoad 1.15s .15s var(--ease) forwards}
 @keyframes spLoad{to{width:100%}}
-.sp-skip{position:absolute;bottom:28px;font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:.3px}
 
 /* Shell Layout */
 .shell{display:flex;min-height:100vh}
@@ -152,29 +150,29 @@ button:active{transform:scale(.97)}
   .content{padding:6px 14px calc(94px + env(safe-area-inset-bottom,0px))}
   .bnav{
     display:flex;align-items:flex-end;position:fixed;left:0;right:0;bottom:0;z-index:25;
-    background:linear-gradient(180deg,#6b151b 0%,#260709 100%);
+    background:linear-gradient(180deg,#a3161d 0%,#3d080b 100%);
     padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
-    box-shadow:0 -8px 24px rgba(24,4,6,.28);color:rgba(255,255,255,.72);
+    box-shadow:0 -8px 24px rgba(24,4,6,.28);color:rgba(255,255,255,.76);
   }
   .bnav-arch{position:absolute;left:50%;top:-19px;transform:translateX(-50%);width:126px;height:20px;pointer-events:none}
   .bnav button{
-    flex:1;border:0;background:none;color:rgba(255,255,255,.72);font:600 11px inherit;
+    flex:1;border:0;background:none;color:rgba(255,255,255,.76);font:600 11px inherit;
     padding:3px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;z-index:1;
   }
   .bnav button.on{color:#fff}
-  .bnav button.on .b-ic-box{background:rgba(255,255,255,.14);border-radius:10px}
+  .bnav button.on .b-ic-box{background:rgba(255,255,255,.16);border-radius:10px}
   .b-ic-box{width:34px;height:28px;display:flex;align-items:center;justify-content:center;transition:background .15s}
   .bnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .bnav .fab-btn{padding-bottom:4px}
   .bnav .fab-circle{
     width:50px;height:50px;border-radius:99px;margin-top:-28px;
-    background:radial-gradient(circle at 35% 30%,#4d1115,#1a0608);
-    border:1.5px solid rgba(255,255,255,.78);color:#fff;
+    background:radial-gradient(circle at 35% 30%,#d4232b,#5c0d11);
+    border:1.5px solid rgba(255,255,255,.85);color:#fff;
     display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 18px rgba(0,0,0,.4);
+    box-shadow:0 6px 18px rgba(0,0,0,.42);
   }
   .bnav .fab-circle svg{width:24px;height:24px;stroke-width:2.1}
-  .bnav .b-badge{position:absolute;top:-1px;right:calc(50% - 17px);background:#ef4444;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:700;border:1.5px solid #591116}
+  .bnav .b-badge{position:absolute;top:-1px;right:calc(50% - 17px);background:#d4232b;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:700;border:1.5px solid #fff}
 }
 
 /* Darwinbox Dashboard Banner + Floating Check-in Card */
@@ -183,25 +181,25 @@ button:active{transform:scale(.97)}
   background:linear-gradient(135deg,#2a3a5c 0%,#44597c 55%,#334155 100%);
   padding:18px 20px 38px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:space-between;
 }
-.db-banner.s2{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#27272a 100%)}
+.db-banner.s2{background:linear-gradient(135deg,#a3161d 0%,#d4232b 58%,#27272a 100%)}
 .db-banner-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .db-banner-logos{display:flex;align-items:center;gap:6px}
 .db-banner-logos img{height:24px;background:#fff;border-radius:6px;padding:2px 6px}
-.db-banner-tag{background:rgba(255,255,255,.16);backdrop-filter:blur(4px);padding:4px 10px;border-radius:99px;font:600 11px inherit}
+.db-banner-tag{background:rgba(255,255,255,.18);backdrop-filter:blur(4px);padding:4px 10px;border-radius:99px;font:600 11px inherit}
 .db-banner h2{font-size:19px;font-weight:800;letter-spacing:-.2px;margin-top:10px}
 .db-banner p{font-size:12.5px;opacity:.9;margin-top:2px}
 .db-dots{display:flex;align-items:center;gap:5px;margin-top:10px}
 .db-dot{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);border:0;cursor:pointer;padding:0;transition:all .2s}
-.db-dot.on{width:18px;background:#ef4444}
+.db-dot.on{width:18px;background:#d4232b}
 
 .checkin-card{
   position:relative;z-index:2;margin:-24px 10px 16px;background:var(--card);border-radius:16px;
-  padding:14px 16px;border:1px solid var(--bd);border-bottom:3.5px solid #991b1b;
+  padding:14px 16px;border:1px solid var(--bd);border-bottom:3.5px solid #d4232b;
   box-shadow:0 8px 22px rgba(15,23,42,.08);display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
 @media (min-width:901px){.checkin-card{margin:-24px 18px 18px}}
 .ck-left{display:flex;align-items:center;gap:12px;min-width:0}
-.ck-ic{width:40px;height:40px;border-radius:99px;background:#fce7f3;color:#9d174d;display:flex;align-items:center;justify-content:center;flex:0 0 40px}
+.ck-ic{width:40px;height:40px;border-radius:99px;background:#fdebec;color:#d4232b;display:flex;align-items:center;justify-content:center;flex:0 0 40px}
 .ck-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
 .ck-left b{display:block;font-size:14.5px;line-height:1.25}
 .ck-left span{display:block;font-size:12px;color:var(--mu)}
@@ -216,9 +214,9 @@ button:active{transform:scale(.97)}
 .hub-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;box-shadow:var(--sh);margin-bottom:14px;text-align:center}
 .hub-cover{
   height:88px;position:relative;
-  background-color:#b91c1c;
-  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 2px,transparent 2px,transparent 10px),
-                   repeating-linear-gradient(45deg,rgba(127,29,29,.45) 0,rgba(127,29,29,.45) 4px,transparent 4px,transparent 14px);
+  background-color:#d4232b;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0,rgba(255,255,255,.14) 2px,transparent 2px,transparent 10px),
+                   repeating-linear-gradient(45deg,rgba(130,14,20,.45) 0,rgba(130,14,20,.45) 4px,transparent 4px,transparent 14px);
 }
 .hub-av{
   width:88px;height:88px;border-radius:99px;margin:-44px auto 10px;position:relative;z-index:2;
@@ -337,7 +335,7 @@ details.grp-det[open] summary{margin-bottom:10px;padding-bottom:8px;border-botto
 .pbar-sticky{position:sticky;top:var(--top-h);z-index:10;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:8px 0 12px;box-shadow:var(--sh)}
 @media (max-width:900px){.pbar-sticky{top:56px}}
 .pbar{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:6px}
-.pbar>div{height:100%;background:linear-gradient(90deg,#991b1b,#dc2626);transition:width .18s var(--ease)}
+.pbar>div{height:100%;background:linear-gradient(90deg,#a3161d,#d4232b);transition:width .18s var(--ease)}
 .quick-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 
 .chk-inline{display:flex;align-items:center;gap:10px;background:var(--oks);border:1px solid var(--ok);border-radius:12px;padding:11px 14px;margin-bottom:10px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ok)}
@@ -371,7 +369,7 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
 /* Charts */
 .chart-bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:16px}
 .c-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
-.c-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#dc2626,#7f1d1d);min-height:4px;transition:height .25s}
+.c-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#d4232b,#8a1218);min-height:4px;transition:height .25s}
 .c-val{font-size:11px;font-weight:700;color:var(--tx)}
 .c-lbl{font-size:11px;color:var(--mu)}
 .donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -384,10 +382,10 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
   background:linear-gradient(145deg,#ffffff 0%,#f8fafc 100%);color:#0f172a;border-radius:18px;overflow:hidden;
   border:1px solid #cbd5e1;box-shadow:var(--sh2);max-width:360px;margin:0 auto 14px;
 }
-.vid-top{background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.vid-top{background:linear-gradient(135deg,#a3161d,#d4232b);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 .vid-top img{height:26px;background:#fff;border-radius:6px;padding:2px 5px}
 .vid-body{padding:16px;text-align:center}
-.vid-av{width:74px;height:74px;border-radius:99px;background:#991b1b;color:#fff;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font:800 24px/1 inherit;border:3px solid #fecaca}
+.vid-av{width:74px;height:74px;border-radius:99px;background:#d4232b;color:#fff;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font:800 24px/1 inherit;border:3px solid #f9b4b8}
 
 /* Thumbs & Signature */
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -435,17 +433,14 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
 </style>
 </head>
 <body>
-<div id="splash" onclick="hideSplash()">
+<div id="splash">
   <div class="sp-bg"></div>
   <div class="sp-ring">
-    <img id="sp-ma" alt="MA">
-    <span class="sp-x">×</span>
-    <img id="sp-bd" alt="BDMS">
+    <img id="sp-ma" alt="PT Mitrabara Adiperdana Tbk">
   </div>
-  <div class="sp-title">MA × BDMS INSPECT</div>
-  <div class="sp-sub">Preventive Maintenance System</div>
+  <div class="sp-title">PT MITRABARA ADIPERDANA TBK</div>
+  <div class="sp-sub">Maintenance Inspection System</div>
   <div class="sp-bar"><div></div></div>
-  <div class="sp-skip">Ketuk untuk lewati</div>
 </div>
 <div class="shell">
   <aside class="sidebar" id="sidebar"></aside>
@@ -1526,10 +1521,9 @@ function home(){
   <div class="db-banner${s2?' s2':''}">
     <div class="db-banner-top">
       <div class="db-banner-logos">
-        <img src="${LOGO_MA_SRC}" alt="MA">
-        <img src="${LOGO_BDMS_SRC}" alt="BDMS">
+        <img src="${LOGO_MA_SRC}" alt="PT Mitrabara Adiperdana Tbk">
       </div>
-      <span class="db-banner-tag">${s2?'Rekap Bulan Ini':'MA × BDMS'}</span>
+      <span class="db-banner-tag">${s2?'Rekap Bulan Ini':'PT MITRABARA ADIPERDANA TBK'}</span>
     </div>
     <div>
       <h2>${s2?`${st.pct}% Unit Sesuai Jadwal`:'PREVENTIVE MAINTENANCE'}</h2>
@@ -1606,7 +1600,7 @@ function apps(){
   }).join('')}</div>
   <div class="card" style="margin-top:14px">
     <div class="row">
-      <div><b>Export Laporan Excel (.xlsx)</b><div class="sub">Gabungan semua form berlogo PT MA &amp; PT BDMS</div></div>
+      <div><b>Export Laporan Excel (.xlsx)</b><div class="sub">Gabungan semua form format resmi perusahaan</div></div>
       <button class="btn ok sm" data-a="xlsxall">Download .xlsx</button>
     </div>
   </div>`;
@@ -1782,7 +1776,7 @@ function form(){
   </div>
   <label class="chk-inline">
     <input type="checkbox" id="auto-excel" ${D.meta.autoExcel!==false?'checked':''}>
-    <span>Otomatis unduh file tabel Excel (.xlsx) rapi berlogo MA &amp; BDMS setelah dikirim</span>
+    <span>Otomatis unduh file tabel Excel (.xlsx) rapi setelah dikirim</span>
   </label>
   <button class="btn" style="padding:14px" data-a="submitform">Kirim &amp; Simpan Inspeksi</button>`;
 }
@@ -1921,7 +1915,7 @@ function histListHtml(){
     const sorted=[...list].sort((a,b)=>a.t-b.t);
     previewHtml=`<div class="card">
       <div class="row" style="flex-wrap:wrap;gap:8px">
-        <div><b>Pratinjau Tabel Excel — ${esc(FMAP[S.hfid].title)}</b><div class="sub">${sorted.length} baris siap ekspor ke .xlsx (berlogo MA &amp; BDMS) / PDF</div></div>
+        <div><b>Pratinjau Tabel Excel — ${esc(FMAP[S.hfid].title)}</b><div class="sub">${sorted.length} baris siap ekspor ke .xlsx / PDF Landscape</div></div>
         <div style="display:flex;gap:6px">
           <button class="btn ok sm" data-a="xlsxfilt" data-id="${S.hfid}">Download .xlsx</button>
           <button class="btn sec sm" data-a="printtbl" data-id="${S.hfid}">Cetak / PDF</button>
@@ -1993,7 +1987,7 @@ function analytics(){
       ${donutSvg(st.uOk,st.uBad,st.uDue,st.uNever)}
       <div class="subcard" style="margin-top:16px">
         <b style="font-size:13px">Export Rekap Bulanan (.xlsx)</b>
-        <div class="sub" style="margin:4px 0 10px">Hasilkan file Excel multi-sheet berlogo PT Mitrabara Adiperdana Tbk &amp; PT Baradinamika Muda Sukses</div>
+        <div class="sub" style="margin:4px 0 10px">Hasilkan file Excel multi-sheet rapi siap cetak &amp; arsip perusahaan</div>
         <button class="btn ok sm" data-a="xlsxall">Download Excel Multi-Sheet</button>
       </div>
     </div>
@@ -2024,9 +2018,9 @@ function profile(){
     </div>
 
     <div class="hub-menu">
-      ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Virtual ID Card','vidcard','Kartu Identitas Digital MA × BDMS')}
+      ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Virtual ID Card','vidcard','Kartu Identitas Digital PT Mitrabara Adiperdana Tbk')}
       ${item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik KPI &amp; Grafik','openanalytics')}
-      ${item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Export Excel (.xlsx) Multi-Sheet','xlsxall','Unduh semua laporan berlogo MA & BDMS')}
+      ${item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Export Excel (.xlsx) Multi-Sheet','xlsxall','Unduh semua laporan format Excel resmi')}
       ${item('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>','App Settings &amp; Backup Data','appsettings','Tema, Backup/Restore JSON, Demo Data')}
       ${item('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>','Privacy Policy &amp; Info Aplikasi','privacy')}
     </div>
@@ -2053,15 +2047,15 @@ function openVirtualId(){
   sheet(`<div class="vid-card">
     <div class="vid-top">
       <img src="${LOGO_MA_SRC}" alt="MA">
-      <b style="font-size:12px;letter-spacing:.5px">EMPLOYEE ID</b>
-      <img src="${LOGO_BDMS_SRC}" alt="BDMS">
+      <b style="font-size:11.5px;letter-spacing:.5px">MITRABARA ADIPERDANA</b>
+      <span style="font-size:10.5px;opacity:.9;font-weight:700">ID CARD</span>
     </div>
     <div class="vid-body">
       <div class="vid-av">${initials(D.meta.by)}</div>
       <h2 style="font-size:18px">${esc(D.meta.by||'M. Husnu Shodeq')}</h2>
-      <div class="code" style="color:#991b1b;margin:3px 0">${esc(D.meta.nik||'NIK/NIP Belum Diisi')}</div>
+      <div class="code" style="color:#d4232b;margin:3px 0">${esc(D.meta.nik||'NIK/NIP Belum Diisi')}</div>
       <div class="sub" style="color:#334155">${esc(D.meta.role||'Electrical Technician')}</div>
-      <div class="sub" style="color:#64748b">PT Mitrabara Adiperdana Tbk • ${esc(D.meta.dept||'Maintenance Dept')}</div>
+      <div class="sub" style="color:#64748b">PT Mitrabara Adiperdana Tbk • ${esc(D.meta.dept||'Fix Plant Maintenance')}</div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:11.5px;color:#475569">
         <span>Shift: <b>${esc(D.meta.shift||'Shift 1')}</b></span>
         <span>Status: <b style="color:#059669">ACTIVE ✓</b></span>
@@ -2099,9 +2093,9 @@ function openAppSettings(){
 function openPrivacySheet(){
   sheet(`<h2 style="font-size:18px;margin-bottom:6px">Privacy Policy &amp; Info Aplikasi</h2>
   <div class="card">
-    <b>MA × BDMS Inspect (v1.1.0)</b>
-    <div class="sub" style="margin-top:6px">Aplikasi Inspeksi Preventif untuk operasional <b>PT Mitrabara Adiperdana Tbk</b> &amp; <b>PT Baradinamika Muda Sukses</b>.</div>
-    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal &amp; Offline:</b> Seluruh data inspeksi, foto temuan, tanda tangan, dan profil disimpan secara lokal di perangkat pengguna (`localStorage`) dan tidak dikirim ke server eksternal.<br>• <b>Ekspor Dokumen:</b> File `.xlsx` disimpan ke `Documents/MA_Inspect/` dan hanya dibagikan atas persetujuan pengguna.</div>
+    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.2)</b>
+    <div class="sub" style="margin-top:6px">Aplikasi Inspeksi Preventif untuk operasional <b>PT Mitrabara Adiperdana Tbk</b>.</div>
+    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal &amp; Offline:</b> Seluruh data inspeksi, foto temuan, tanda tangan, dan profil disimpan secara lokal di perangkat pengguna (<code>localStorage</code>) dan tidak dikirim ke server eksternal.<br>• <b>Ekspor Dokumen:</b> File <code>.xlsx</code> disimpan ke folder <code>Documents/MA_Inspect/</code> dan hanya dibagikan atas persetujuan pengguna.</div>
   </div>
   <button class="btn out" data-a="close">Tutup</button>`);
 }
@@ -2212,10 +2206,9 @@ function renderChrome(){
   $('sidebar').innerHTML=`
     <div class="brand">
       <div class="brand-logos">
-        <img src="${LOGO_MA_SRC}" alt="MA">
-        <img src="${LOGO_BDMS_SRC}" alt="BDMS">
+        <img src="${LOGO_MA_SRC}" alt="PT Mitrabara Adiperdana Tbk">
       </div>
-      <div class="brand-t"><b>MA × BDMS Inspect</b><span>PT Mitrabara Adiperdana Tbk</span></div>
+      <div class="brand-t"><b>MA Inspect</b><span>PT Mitrabara Adiperdana Tbk</span></div>
     </div>
     <div class="s-user" data-a="tab" data-id="profile">
       <div class="avatar">${initials(D.meta.by)}</div>
@@ -2259,7 +2252,7 @@ function renderChrome(){
     ['profile','My Hub',NAV[5][2]]
   ];
   const activeTab=(S.tab==='units'||S.tab==='analytics')?'apps':S.tab;
-  $('bnav').innerHTML=`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#6b151b"/></svg>`
+  $('bnav').innerHTML=`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#a3161d"/></svg>`
     +mobTabs.map(t=>`
     <button class="${activeTab===t[0]?'on':''}${t[3]?' fab-btn':''}" data-a="tab" data-id="${t[0]}">
       ${t[3]?`<span class="fab-circle"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`:`<span class="b-ic-box"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`}
@@ -2474,11 +2467,10 @@ document.addEventListener('change',async e=>{
   }
 });
 
-const spMa=$('sp-ma'),spBd=$('sp-bd');
+const spMa=$('sp-ma');
 if(spMa)spMa.src=LOGO_MA_SRC;
-if(spBd)spBd.src=LOGO_BDMS_SRC;
-setTimeout(hideSplash,1350);
 render();
+setTimeout(hideSplash,1450);
 </script>
 </body>
 </html>
