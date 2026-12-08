@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#7f1d1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MA Inspect">
@@ -13,26 +13,26 @@
 <title>MA × BDMS Inspect — Sistem Inspeksi Preventif</title>
 <style>
 :root{
-  --bg:#f1f5f9;--bg2:#e2e8f0;--card:#ffffff;--tx:#0f172a;--tx2:#334155;--mu:#64748b;
-  --pr:#2563eb;--pr2:#1d4ed8;--ind:#4f46e5;--prs:#eff6ff;--prb:#bfdbfe;
+  --bg:#f5f6f8;--bg2:#e5e7eb;--card:#ffffff;--tx:#18181b;--tx2:#3f3f46;--mu:#71717a;
+  --pr:#991b1b;--pr2:#7f1d1d;--ind:#b91c1c;--prs:#fef2f2;--prb:#fecaca;--ink:#1c1917;
   --ok:#059669;--oks:#ecfdf5;--wa:#d97706;--was:#fffbeb;--ng:#dc2626;--ngs:#fef2f2;
-  --bd:#e2e8f0;--sh:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
-  --sh2:0 12px 28px -6px rgba(15,23,42,.12),0 4px 12px -4px rgba(15,23,42,.05);
-  --side-w:270px;--top-h:62px;--ease:cubic-bezier(.22,1,.36,1);
+  --bd:#e4e4e7;--sh:0 2px 8px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.04);
+  --sh2:0 14px 32px -8px rgba(127,29,29,.22),0 6px 14px -4px rgba(15,23,42,.08);
+  --side-w:270px;--top-h:60px;--ease:cubic-bezier(.22,1,.36,1);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#090e1a;--bg2:#131c2e;--card:#11192b;--tx:#f1f5f9;--tx2:#cbd5e1;--mu:#94a3b8;
-    --pr:#3b82f6;--pr2:#60a5fa;--ind:#6366f1;--prs:#172554;--prb:#1e3a8a;
+    --bg:#0d0b0d;--bg2:#1b161b;--card:#171318;--tx:#f4f4f5;--tx2:#d4d4d8;--mu:#a1a1aa;
+    --pr:#ef4444;--pr2:#b91c1c;--ind:#dc2626;--prs:#3b0d0d;--prb:#7f1d1d;--ink:#f4f4f5;
     --ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#451a03;--ng:#f87171;--ngs:#450a0a;
-    --bd:#1e293b;--sh:0 1px 3px rgba(0,0,0,.3);--sh2:0 14px 30px rgba(0,0,0,.5);
+    --bd:#272029;--sh:0 2px 6px rgba(0,0,0,.35);--sh2:0 14px 30px rgba(0,0,0,.55);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#090e1a;--bg2:#131c2e;--card:#11192b;--tx:#f1f5f9;--tx2:#cbd5e1;--mu:#94a3b8;
-  --pr:#3b82f6;--pr2:#60a5fa;--ind:#6366f1;--prs:#172554;--prb:#1e3a8a;
+  --bg:#0d0b0d;--bg2:#1b161b;--card:#171318;--tx:#f4f4f5;--tx2:#d4d4d8;--mu:#a1a1aa;
+  --pr:#ef4444;--pr2:#b91c1c;--ind:#dc2626;--prs:#3b0d0d;--prb:#7f1d1d;--ink:#f4f4f5;
   --ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#451a03;--ng:#f87171;--ngs:#450a0a;
-  --bd:#1e293b;--sh:0 1px 3px rgba(0,0,0,.3);--sh2:0 14px 30px rgba(0,0,0,.5);
+  --bd:#272029;--sh:0 2px 6px rgba(0,0,0,.35);--sh2:0 14px 30px rgba(0,0,0,.55);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:86px}
@@ -42,7 +42,36 @@ body{
   min-height:100vh;padding-top:env(safe-area-inset-top,0px);
 }
 button,input,select,textarea{font-family:inherit}
-button:active{transform:scale(.98)}
+button:active{transform:scale(.97)}
+
+/* Entrance Splash Animation */
+#splash{
+  position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 34%,#991b1b 0%,#450a0c 52%,#110809 100%);
+  color:#fff;padding:24px;overflow:hidden;transition:opacity .42s var(--ease),transform .42s var(--ease);
+}
+#splash.hide{opacity:0;transform:scale(1.05);pointer-events:none}
+.sp-bg{
+  position:absolute;inset:0;opacity:.14;pointer-events:none;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 18px,rgba(255,255,255,.18) 18px,rgba(255,255,255,.18) 20px);
+  animation:spMove 14s linear infinite;
+}
+@keyframes spMove{from{background-position:0 0}to{background-position:80px 80px}}
+.sp-ring{
+  position:relative;display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:24px;
+  background:rgba(255,255,255,.96);box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.3);
+  animation:spLogo .7s cubic-bezier(.34,1.56,.64,1) both;
+}
+.sp-ring img{height:44px;width:auto;object-fit:contain}
+.sp-x{color:#991b1b;font:800 16px/1 inherit;opacity:.55}
+@keyframes spLogo{from{opacity:0;transform:scale(.55) translateY(20px)}to{opacity:1;transform:none}}
+.sp-title{margin-top:22px;font-size:21px;font-weight:800;letter-spacing:.3px;text-align:center;animation:spUp .55s .22s var(--ease) both}
+.sp-sub{margin-top:4px;font-size:12.5px;color:rgba(255,255,255,.8);text-align:center;animation:spUp .55s .34s var(--ease) both}
+@keyframes spUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sp-bar{width:170px;height:4px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:24px;animation:spUp .4s .38s var(--ease) both}
+.sp-bar>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fca5a5,#ffffff);animation:spLoad 1.05s .2s var(--ease) forwards}
+@keyframes spLoad{to{width:100%}}
+.sp-skip{position:absolute;bottom:28px;font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:.3px}
 
 /* Shell Layout */
 .shell{display:flex;min-height:100vh}
@@ -64,7 +93,7 @@ button:active{transform:scale(.98)}
 .s-user:hover{border-color:var(--pr)}
 .avatar{
   width:36px;height:36px;border-radius:99px;flex:0 0 36px;
-  background:linear-gradient(135deg,var(--pr),var(--ind));color:#fff;
+  background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;
   display:flex;align-items:center;justify-content:center;font:700 13px/1 inherit;
 }
 .s-user-info{min-width:0;flex:1}
@@ -84,94 +113,151 @@ button:active{transform:scale(.98)}
 
 .main-wrap{flex:1;margin-left:var(--side-w);display:flex;flex-direction:column;min-width:0}
 .topbar{
-  position:sticky;top:0;z-index:15;height:var(--top-h);background:rgba(255,255,255,.88);
+  position:sticky;top:0;z-index:15;height:var(--top-h);background:rgba(255,255,255,.92);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;gap:12px;
+  padding:0 22px;gap:12px;
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .topbar{background:rgba(17,25,43,.88)}
+  :root:not([data-theme="light"]) .topbar{background:rgba(23,19,24,.92)}
 }
-:root[data-theme="dark"] .topbar{background:rgba(17,25,43,.88)}
-.tb-left{display:flex;align-items:center;gap:8px;min-width:0}
-.tb-mob-logos{display:none;align-items:center;gap:4px}
-.tb-mob-logos img{height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 4px;border:1px solid var(--bd)}
-.tb-title{font-size:16px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-right{display:flex;align-items:center;gap:8px}
+:root[data-theme="dark"] .topbar{background:rgba(23,19,24,.92)}
+.tb-left{display:flex;align-items:center;gap:9px;min-width:0}
+.tb-brand-mob{display:none;align-items:center;gap:7px}
+.tb-brand-mob img{height:24px;width:auto;background:#fff;border-radius:6px;padding:2px 4px}
+.tb-brand-mob span{font-size:11px;font-weight:800;letter-spacing:.3px;line-height:1.1;color:var(--tx)}
+.tb-title{font-size:17px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-right{display:flex;align-items:center;gap:6px}
 .icon-btn{
-  border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;
-  height:36px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;
+  border:0;background:transparent;color:var(--tx);border-radius:10px;
+  height:38px;min-width:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   font:600 12.5px inherit;cursor:pointer;position:relative;white-space:nowrap;
 }
-.icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dot-ping{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:99px;background:var(--ng);border:2px solid var(--card)}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell-cnt{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;font:700 10px/16px inherit;text-align:center;border:1.5px solid var(--card)}
 
-.content{width:100%;max-width:1200px;margin:0 auto;padding:18px 24px 48px;animation:fadeIn .18s var(--ease)}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.content{width:100%;max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+.anim-in{animation:viewIn .28s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* Mobile Bottom Nav */
+/* Darwinbox Signature Curved Maroon Bottom Nav */
 .bnav{display:none}
 @media (max-width:900px){
   .sidebar{display:none}
   .main-wrap{margin-left:0}
-  .topbar{padding:0 12px;height:56px}
-  .tb-mob-logos{display:flex}
-  .content{padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px))}
+  .topbar{padding:0 14px;height:56px;border-bottom:0}
+  .tb-brand-mob{display:flex}
+  .tb-title.hide-mob{display:none}
+  .content{padding:6px 14px calc(94px + env(safe-area-inset-bottom,0px))}
   .bnav{
-    display:flex;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:20;
-    background:var(--card);border-top:1px solid var(--bd);
-    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(0,0,0,.07);
+    display:flex;align-items:flex-end;position:fixed;left:0;right:0;bottom:0;z-index:25;
+    background:linear-gradient(180deg,#6b151b 0%,#260709 100%);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -8px 24px rgba(24,4,6,.28);color:rgba(255,255,255,.72);
   }
+  .bnav-arch{position:absolute;left:50%;top:-19px;transform:translateX(-50%);width:126px;height:20px;pointer-events:none}
   .bnav button{
-    flex:1;border:0;background:none;color:var(--mu);font:600 11px inherit;
-    padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;
+    flex:1;border:0;background:none;color:rgba(255,255,255,.72);font:600 11px inherit;
+    padding:3px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;z-index:1;
   }
-  .bnav button.on{color:var(--pr)}
-  .bnav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .bnav .fab-btn{color:var(--pr)}
+  .bnav button.on{color:#fff}
+  .bnav button.on .b-ic-box{background:rgba(255,255,255,.14);border-radius:10px}
+  .b-ic-box{width:34px;height:28px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .bnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .bnav .fab-btn{padding-bottom:4px}
   .bnav .fab-circle{
-    width:44px;height:44px;border-radius:14px;margin-top:-20px;
-    background:linear-gradient(135deg,var(--pr),var(--ind));color:#fff;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(37,99,235,.38);
+    width:50px;height:50px;border-radius:99px;margin-top:-28px;
+    background:radial-gradient(circle at 35% 30%,#4d1115,#1a0608);
+    border:1.5px solid rgba(255,255,255,.78);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.4);
   }
-  .bnav .b-badge{position:absolute;top:1px;right:calc(50% - 17px);background:var(--ng);color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:700}
+  .bnav .fab-circle svg{width:24px;height:24px;stroke-width:2.1}
+  .bnav .b-badge{position:absolute;top:-1px;right:calc(50% - 17px);background:#ef4444;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:700;border:1.5px solid #591116}
 }
 
-/* Hero & Cards */
-.hero{
-  background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 52%,#4f46e5 100%);
-  color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:16px;box-shadow:var(--sh2);
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;position:relative;overflow:hidden;
+/* Darwinbox Dashboard Banner + Floating Check-in Card */
+.db-banner{
+  position:relative;border-radius:18px;overflow:hidden;color:#fff;min-height:146px;
+  background:linear-gradient(135deg,#2a3a5c 0%,#44597c 55%,#334155 100%);
+  padding:18px 20px 38px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:space-between;
 }
-.hero::after{
-  content:"";position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:99px;
-  background:rgba(255,255,255,.08);pointer-events:none;
-}
-.hero-logos{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.hero-logos img{height:28px;background:#fff;border-radius:7px;padding:3px 7px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.hero h1{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;opacity:.95}
-.hero-pill{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;font-weight:600}
-.hero-cta{display:flex;gap:8px;flex-wrap:wrap;z-index:1}
-.btn-white{background:#fff;color:#1e3a8a;border:0;border-radius:11px;padding:10px 16px;font:700 13.5px inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.btn-ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:11px;padding:10px 14px;font:600 13px inherit;cursor:pointer}
+.db-banner.s2{background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 55%,#27272a 100%)}
+.db-banner-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.db-banner-logos{display:flex;align-items:center;gap:6px}
+.db-banner-logos img{height:24px;background:#fff;border-radius:6px;padding:2px 6px}
+.db-banner-tag{background:rgba(255,255,255,.16);backdrop-filter:blur(4px);padding:4px 10px;border-radius:99px;font:600 11px inherit}
+.db-banner h2{font-size:19px;font-weight:800;letter-spacing:-.2px;margin-top:10px}
+.db-banner p{font-size:12.5px;opacity:.9;margin-top:2px}
+.db-dots{display:flex;align-items:center;gap:5px;margin-top:10px}
+.db-dot{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);border:0;cursor:pointer;padding:0;transition:all .2s}
+.db-dot.on{width:18px;background:#ef4444}
 
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.checkin-card{
+  position:relative;z-index:2;margin:-24px 10px 16px;background:var(--card);border-radius:16px;
+  padding:14px 16px;border:1px solid var(--bd);border-bottom:3.5px solid #991b1b;
+  box-shadow:0 8px 22px rgba(15,23,42,.08);display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+@media (min-width:901px){.checkin-card{margin:-24px 18px 18px}}
+.ck-left{display:flex;align-items:center;gap:12px;min-width:0}
+.ck-ic{width:40px;height:40px;border-radius:99px;background:#fce7f3;color:#9d174d;display:flex;align-items:center;justify-content:center;flex:0 0 40px}
+.ck-ic svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.ck-left b{display:block;font-size:14.5px;line-height:1.25}
+.ck-left span{display:block;font-size:12px;color:var(--mu)}
+.btn-dark{
+  background:#18181b;color:#fff;border:0;border-radius:10px;padding:10px 16px;
+  font:600 13.5px inherit;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.14);
+}
+:root[data-theme="dark"] .btn-dark{background:#f4f4f5;color:#18181b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-dark{background:#f4f4f5;color:#18181b}}
+
+/* My Hub Profile Card (Screenshot 1) */
+.hub-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;box-shadow:var(--sh);margin-bottom:14px;text-align:center}
+.hub-cover{
+  height:88px;position:relative;
+  background-color:#b91c1c;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 2px,transparent 2px,transparent 10px),
+                   repeating-linear-gradient(45deg,rgba(127,29,29,.45) 0,rgba(127,29,29,.45) 4px,transparent 4px,transparent 14px);
+}
+.hub-av{
+  width:88px;height:88px;border-radius:99px;margin:-44px auto 10px;position:relative;z-index:2;
+  background:linear-gradient(135deg,#d4d4d8,#9ca3af);border:4px solid var(--card);
+  box-shadow:0 6px 18px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;
+  font:800 28px/1 inherit;color:#fff;
+}
+.hub-body{padding:0 18px 18px}
+.hub-body h2{font-size:19px;font-weight:700;margin-bottom:4px}
+.hub-nik{font-size:13.5px;color:var(--mu);font-weight:500}
+.hub-dept{font-size:13px;color:var(--tx2);margin-top:4px}
+.hub-shift{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu);margin:10px 0 14px;background:var(--bg);padding:4px 12px;border-radius:99px}
+.hub-menu{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;box-shadow:var(--sh);margin-bottom:14px}
+.hub-item{
+  width:100%;border:0;background:transparent;color:var(--tx);padding:15px 16px;
+  display:flex;align-items:center;gap:14px;font:500 14.5px inherit;cursor:pointer;text-align:left;
+  border-bottom:1px solid var(--bd);transition:background .12s;
+}
+.hub-item:last-child{border-bottom:0}
+.hub-item:hover{background:var(--bg)}
+.hub-item svg{width:20px;height:20px;stroke:var(--mu);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 20px}
+.hub-item .chev{margin-left:auto;color:var(--mu);font-size:16px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 @media (max-width:760px){.kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
-.kpi{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:14px 16px;box-shadow:var(--sh)}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:13px 15px;box-shadow:var(--sh)}
 .kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:12px;font-weight:600;margin-bottom:6px}
-.kpi-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px}
-.kpi b{display:block;font-size:24px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.kpi-ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.kpi b{display:block;font-size:23px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
 .kpi-sub{font-size:11.5px;color:var(--mu);margin-top:4px}
 
 .dash-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
 @media (max-width:960px){.dash-cols{grid-template-columns:1fr}}
 
-.sec-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;gap:10px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;gap:10px}
 .sec-head h2{font-size:15.5px;font-weight:700;letter-spacing:-.2px}
 .sec-link{border:0;background:none;color:var(--pr);font:600 13px inherit;cursor:pointer}
 
-.card{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:var(--sh)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:var(--sh)}
 .subcard{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .code{font-size:11.5px;color:var(--mu);font-weight:600;letter-spacing:.2px}
@@ -188,6 +274,9 @@ h3.grp-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-sp
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:var(--pr);color:#fff;font:600 14px inherit;padding:12px 16px;border-radius:11px;cursor:pointer;transition:opacity .12s,transform .08s}
 .btn:hover{opacity:.93}
+.btn.dark{background:#18181b;color:#fff}
+:root[data-theme="dark"] .btn.dark{background:#f4f4f5;color:#18181b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.dark{background:#f4f4f5;color:#18181b}}
 .btn.sec{background:var(--prs);color:var(--pr)}
 .btn.ok{background:var(--ok);color:#fff}
 .btn.dg{background:var(--ngs);color:var(--ng)}
@@ -220,7 +309,7 @@ label,.lbl{display:block;font-size:13px;font-weight:600;margin-top:12px;color:va
 .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media (max-width:720px){.qgrid{grid-template-columns:repeat(2,1fr);gap:8px}}
 .qcard{
-  background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;cursor:pointer;
+  background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:13px;cursor:pointer;
   text-align:left;box-shadow:var(--sh);transition:transform .1s,border-color .12s;display:flex;flex-direction:column;justify-content:space-between;gap:6px;
 }
 .qcard:hover{border-color:var(--pr);transform:translateY(-1px)}
@@ -248,7 +337,7 @@ details.grp-det[open] summary{margin-bottom:10px;padding-bottom:8px;border-botto
 .pbar-sticky{position:sticky;top:var(--top-h);z-index:10;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:8px 0 12px;box-shadow:var(--sh)}
 @media (max-width:900px){.pbar-sticky{top:56px}}
 .pbar{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:6px}
-.pbar>div{height:100%;background:linear-gradient(90deg,var(--pr),var(--ind));transition:width .18s var(--ease)}
+.pbar>div{height:100%;background:linear-gradient(90deg,#991b1b,#dc2626);transition:width .18s var(--ease)}
 .quick-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 
 .chk-inline{display:flex;align-items:center;gap:10px;background:var(--oks);border:1px solid var(--ok);border-radius:12px;padding:11px 14px;margin-bottom:10px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ok)}
@@ -282,13 +371,23 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
 /* Charts */
 .chart-bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:16px}
 .c-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
-.c-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--pr),var(--ind));min-height:4px;transition:height .25s}
+.c-bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#dc2626,#7f1d1d);min-height:4px;transition:height .25s}
 .c-val{font-size:11px;font-weight:700;color:var(--tx)}
 .c-lbl{font-size:11px;color:var(--mu)}
 .donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .legend{flex:1;min-width:140px;display:flex;flex-direction:column;gap:8px}
 .leg-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
 .leg-dot{width:10px;height:10px;border-radius:99px;display:inline-block;margin-right:7px}
+
+/* Virtual ID Card */
+.vid-card{
+  background:linear-gradient(145deg,#ffffff 0%,#f8fafc 100%);color:#0f172a;border-radius:18px;overflow:hidden;
+  border:1px solid #cbd5e1;box-shadow:var(--sh2);max-width:360px;margin:0 auto 14px;
+}
+.vid-top{background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.vid-top img{height:26px;background:#fff;border-radius:6px;padding:2px 5px}
+.vid-body{padding:16px;text-align:center}
+.vid-av{width:74px;height:74px;border-radius:99px;background:#991b1b;color:#fff;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font:800 24px/1 inherit;border:3px solid #fecaca}
 
 /* Thumbs & Signature */
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -300,7 +399,7 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
 
 .item{border-top:1px solid var(--bd);padding:9px 0;font-size:13.5px}
 .item:first-of-type{margin-top:10px}
-.empty{text-align:center;color:var(--mu);padding:26px 12px;font-size:13.5px}
+.empty{text-align:center;color:var(--mu);padding:20px 12px;font-size:13.5px}
 
 #sheet{display:none}
 #sheet.on{display:flex;position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;z-index:40}
@@ -313,14 +412,14 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
 #lightbox.on{display:flex}
 #lightbox img{max-width:100%;max-height:90vh;border-radius:12px}
 
-#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:opacity .18s;pointer-events:none;z-index:50;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--sh2)}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#18181b;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:opacity .18s;pointer-events:none;z-index:50;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--sh2)}
 #toast.on{opacity:1}
 
 #print-area{display:none}
 @media print{
   @page{size:landscape;margin:8mm}
   body{background:#fff;color:#000;padding:0;font-size:10px}
-  .shell,.bnav,#sheet,#lightbox,#toast{display:none!important}
+  #splash,.shell,.bnav,#sheet,#lightbox,#toast{display:none!important}
   #print-area{display:block!important}
   .xl-banner{display:grid;grid-template-columns:110px 1fr 120px 190px 150px 150px;border:1.5px solid #000;margin-bottom:0;background:#fff;color:#000}
   .xl-banner>div{border-right:1px solid #000;padding:4px 6px;font-size:9px;display:flex;flex-direction:column;justify-content:center;align-items:center}
@@ -336,6 +435,18 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
 </style>
 </head>
 <body>
+<div id="splash" onclick="hideSplash()">
+  <div class="sp-bg"></div>
+  <div class="sp-ring">
+    <img id="sp-ma" alt="MA">
+    <span class="sp-x">×</span>
+    <img id="sp-bd" alt="BDMS">
+  </div>
+  <div class="sp-title">MA × BDMS INSPECT</div>
+  <div class="sp-sub">Preventive Maintenance System</div>
+  <div class="sp-bar"><div></div></div>
+  <div class="sp-skip">Ketuk untuk lewati</div>
+</div>
 <div class="shell">
   <aside class="sidebar" id="sidebar"></aside>
   <div class="main-wrap">
@@ -756,12 +867,12 @@ FORMS.forEach(f=>{
 const CAT_LIST=FORMS.map(f=>f.cat);
 
 const NAV=[
-  ['home','Beranda','<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],
+  ['home','Dashboard','<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],
   ['form','Inspeksi Baru','<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>'],
-  ['units','Daftar Unit','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/>'],
-  ['hist','Riwayat & Excel','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  ['apps','Apps & Unit','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],
+  ['hist','Tasks & Excel','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h6M8 17h4"/>'],
   ['analytics','Analitik KPI','<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>'],
-  ['profile','Profil & Pengaturan','<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>']
+  ['profile','My Hub','<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>']
 ];
 
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -796,8 +907,15 @@ let D=(()=>{
   return defaultState();
 })();
 
-let S={tab:'home',fid:FORMS[0].id,uq:'',ucat:'Semua',ust:'Semua',hq:'',hfid:'Semua',hst:'Semua',locQ:'',open:null,missing:[],installPrompt:null};
+let S={tab:'home',appsSub:'forms',slide:0,fid:FORMS[0].id,uq:'',ucat:'Semua',ust:'Semua',hq:'',hfid:'Semua',hst:'Semua',locQ:'',open:null,missing:[],installPrompt:null};
 let tm,saveTm,sigCtx=null,sigDrawing=false;
+
+function hideSplash(){
+  const sp=$('splash');
+  if(!sp||sp.classList.contains('hide'))return;
+  sp.classList.add('hide');
+  setTimeout(()=>{if(sp.parentNode)sp.remove()},440);
+}
 
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.installPrompt=e;renderChrome()});
 
@@ -1390,36 +1508,75 @@ function donutSvg(uOk,uBad,uDue,uNever){
 // VIEWS
 // ==========================================
 function home(){
-  const st=calcStats(),nama=D.meta.by||'Tim Maintenance';
+  const st=calcStats(),nama=D.meta.by||'Inspector MA';
+  const s2=S.slide===1;
+  const emptySvg=`<svg width="146" height="112" viewBox="0 0 160 120" fill="none" style="display:block;margin:4px auto 10px">
+    <rect x="24" y="14" width="66" height="44" rx="4" fill="#e5b9bd" opacity=".6"/>
+    <rect x="98" y="24" width="12" height="12" rx="2" stroke="#d4a5a9" stroke-width="2"/>
+    <rect x="116" y="18" width="10" height="10" rx="2" stroke="#d4a5a9" stroke-width="2"/>
+    <path d="M36 32h94l-8 56H28l8-56z" fill="#fff" stroke="#3f3f46" stroke-width="2"/>
+    <path d="M74 88l-4 14h24l-4-14" stroke="#3f3f46" stroke-width="2"/>
+    <path d="M56 102h52" stroke="#3f3f46" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="80" cy="60" r="18" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <circle cx="80" cy="60" r="12" fill="#be7076"/>
+    <path d="M75 60l3.5 3.5L86 56" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+
   return `
-  <div class="hero">
+  <div class="db-banner${s2?' s2':''}">
+    <div class="db-banner-top">
+      <div class="db-banner-logos">
+        <img src="${LOGO_MA_SRC}" alt="MA">
+        <img src="${LOGO_BDMS_SRC}" alt="BDMS">
+      </div>
+      <span class="db-banner-tag">${s2?'Rekap Bulan Ini':'MA × BDMS'}</span>
+    </div>
     <div>
-      <div class="hero-logos">
-        <img src="${LOGO_MA_SRC}" alt="PT Mitrabara Adiperdana Tbk">
-        <img src="${LOGO_BDMS_SRC}" alt="PT Baradinamika Muda Sukses">
-      </div>
-      <h1>${greeting()}, ${esc(nama)}!</h1>
-      <div class="hero-meta">
-        <span class="hero-pill">${esc(D.meta.shift||'Shift 1')}</span>
-        <span class="hero-pill">${esc(D.meta.dept||'Maintenance Dept')}</span>
-        <span>${fd(Date.now())}</span>
+      <h2>${s2?`${st.pct}% Unit Sesuai Jadwal`:'PREVENTIVE MAINTENANCE'}</h2>
+      <p>${s2?`${st.bln} inspeksi tercatat • ${st.openIssues.length} temuan terbuka`:`${greeting()}, ${esc(nama)} • ${FORMS.length} Form Resmi Siap Offline`}</p>
+      <div class="db-dots">
+        <button class="db-dot${!s2?' on':''}" data-a="slide" data-v="0" aria-label="Slide 1"></button>
+        <button class="db-dot${s2?' on':''}" data-a="slide" data-v="1" aria-label="Slide 2"></button>
       </div>
     </div>
-    <div class="hero-cta">
-      <button class="btn-white" data-a="tab" data-id="form">+ Mulai Inspeksi</button>
-      ${D.insp.length?`<button class="btn-ghost" data-a="xlsxall">Download Excel (.xlsx)</button>`:''}
-      ${S.installPrompt?`<button class="btn-ghost" data-a="install">Install App</button>`:''}
+  </div>
+
+  <div class="checkin-card">
+    <div class="ck-left">
+      <div class="ck-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <div>
+        <b>Siap Inspeksi Lapangan!</b>
+        <span>${fd(Date.now())} • ${esc(D.meta.shift||'Shift 1')}</span>
+      </div>
     </div>
+    <button class="btn-dark" data-a="tab" data-id="form">Inspeksi</button>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <b style="font-size:16px">Tasks Awaiting You (${st.openIssues.length})</b>
+      <button class="sec-link" data-a="tab" data-id="hist">View All</button>
+    </div>
+    ${st.openIssues.length?st.openIssues.slice(0,4).map(i=>`<div class="subcard" style="margin-top:8px">
+      <div class="row">
+        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">Inspector: ${esc(i.by)}</div></div>
+        <span class="badge b-ng">${i.issues.length} temuan</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn sec sm" data-a="openhist" data-id="${i.id}">Detail</button>
+        <button class="btn dark sm" data-a="resolve" data-id="${i.id}">Tindak Lanjuti</button>
+      </div>
+    </div>`).join(''):`<div style="padding:10px 0 6px;text-align:center">${emptySvg}<div class="sub">Semua temuan sudah ditangani — belum ada tugas tertunda</div></div>`}
   </div>
 
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-top"><span>Total Unit</span><span class="kpi-ic" style="background:var(--prs);color:var(--pr)">⚡</span></div><b>${ALL_UNITS.length}</b><div class="kpi-sub">9 kategori terpisah</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Inspeksi Bulan Ini</span><span class="kpi-ic" style="background:var(--oks);color:var(--ok)">✓</span></div><b>${st.bln}</b><div class="kpi-sub">${D.insp.length} total laporan</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Perlu Tindakan</span><span class="kpi-ic" style="background:var(--ngs);color:var(--ng)">!</span></div><b style="color:${st.openIssues.length?'var(--ng)':'inherit'}">${st.openIssues.length}</b><div class="kpi-sub">${st.openIssues.length?'Segera tindak lanjuti':'Semua temuan aman'}</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Kepatuhan Unit</span><span class="kpi-ic" style="background:var(--was);color:var(--wa)">%</span></div><b>${st.pct}%</b><div class="kpi-sub">${st.uOk} dari ${ALL_UNITS.length} aman</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Bulan Ini</span><span class="kpi-ic" style="background:var(--oks);color:var(--ok)">✓</span></div><b>${st.bln}</b><div class="kpi-sub">${D.insp.length} total laporan</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Temuan</span><span class="kpi-ic" style="background:var(--ngs);color:var(--ng)">!</span></div><b style="color:${st.openIssues.length?'var(--ng)':'inherit'}">${st.openIssues.length}</b><div class="kpi-sub">Perlu tindakan</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Kepatuhan</span><span class="kpi-ic" style="background:var(--was);color:var(--wa)">%</span></div><b>${st.pct}%</b><div class="kpi-sub">${st.uOk}/${ALL_UNITS.length} aman</div></div>
   </div>
 
-  <div class="sec-head"><h2>Mulai Inspeksi Cepat (9 Form Resmi)</h2><button class="sec-link" data-a="tab" data-id="units">Daftar ${ALL_UNITS.length} Unit →</button></div>
+  <div class="sec-head"><h2>Mulai Inspeksi Cepat</h2><button class="sec-link" data-a="openapps" data-sub="units">Daftar ${ALL_UNITS.length} Unit →</button></div>
   <div class="qgrid">${FORMS.map(f=>{
     const cnt=f.locations?f.locations.length+' unit':'1 area';
     const hasDr=D.drafts[f.id]&&Object.keys(D.drafts[f.id].data||{}).length>3;
@@ -1427,26 +1584,30 @@ function home(){
       <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draft</span>':''}</div>
       <div><b>${esc(f.short)}</b><span>${cnt} • tiap ${f.iv} hr</span></div>
     </button>`;
-  }).join('')}</div>
+  }).join('')}</div>`;
+}
 
-  <div class="dash-cols">
-    <div>
-      <div class="sec-head"><h2>Inbox Temuan &amp; Tindak Lanjut</h2><button class="sec-link" data-a="tab" data-id="hist">Semua Riwayat →</button></div>
-      ${st.openIssues.length?st.openIssues.slice(0,5).map(i=>`<div class="card">
-        <div class="row">
-          <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">Inspector: ${esc(i.by)}</div></div>
-          <span class="badge b-ng">${i.issues.length} temuan</span>
-        </div>
-        <div class="btn-row">
-          <button class="btn sec sm" data-a="openhist" data-id="${i.id}">Lihat Detail</button>
-          <button class="btn sm" data-a="resolve" data-id="${i.id}">Tindak Lanjuti</button>
-        </div>
-      </div>`).join(''):`<div class="card empty">Tidak ada temuan terbuka. Semua unit yang sudah diperiksa dalam kondisi baik.</div>`}
-    </div>
-    <div>
-      <div class="sec-head"><h2>Aktivitas 7 Hari</h2><button class="sec-link" data-a="tab" data-id="analytics">Analitik →</button></div>
-      <div class="card">${barChart7Days()}</div>
-      <div class="card"><div class="lbl" style="margin-bottom:10px">Status Kesehatan Unit</div>${donutSvg(st.uOk,st.uBad,st.uDue,st.uNever)}</div>
+function apps(){
+  const sub=S.appsSub||'forms';
+  const navBar=`<div class="pills" style="margin-bottom:8px">
+    <button class="pill${sub==='forms'?' on':''}" data-a="appssub" data-v="forms">9 Form Inspeksi</button>
+    <button class="pill${sub==='units'?' on':''}" data-a="appssub" data-v="units">Daftar Unit (${ALL_UNITS.length})</button>
+    <button class="pill${sub==='analytics'?' on':''}" data-a="appssub" data-v="analytics">Analitik KPI</button>
+  </div>`;
+  if(sub==='units')return navBar+units();
+  if(sub==='analytics')return navBar+analytics();
+  return navBar+`<div class="qgrid">${FORMS.map(f=>{
+    const cnt=f.locations?f.locations.length+' unit':'1 area';
+    const hasDr=D.drafts[f.id]&&Object.keys(D.drafts[f.id].data||{}).length>3;
+    return `<button class="qcard" data-a="startform" data-id="${f.id}">
+      <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draft</span>':''}</div>
+      <div><b>${esc(f.title)}</b><span>${cnt} • tiap ${f.iv} hr</span></div>
+    </button>`;
+  }).join('')}</div>
+  <div class="card" style="margin-top:14px">
+    <div class="row">
+      <div><b>Export Laporan Excel (.xlsx)</b><div class="sub">Gabungan semua form berlogo PT MA &amp; PT BDMS</div></div>
+      <button class="btn ok sm" data-a="xlsxall">Download .xlsx</button>
     </div>
   </div>`;
 }
@@ -1840,59 +2001,126 @@ function analytics(){
 }
 
 function profile(){
-  const th=D.meta.theme||'auto';
+  const nama=D.meta.by||'M. Husnu Shodeq';
+  const nik=D.meta.nik||'Isi NIK/NIP';
+  const dept=`PT Mitrabara Adiperdana Tbk - ${D.meta.dept||'Fix Plant Maintenance'}`;
+  const item=(ic,lbl,act,sub='')=>`<button class="hub-item" data-a="${act}">
+    <svg viewBox="0 0 24 24">${ic}</svg>
+    <div style="min-width:0;flex:1"><div>${lbl}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>
+    <span class="chev">›</span>
+  </button>`;
   return `
-  <div class="dash-cols">
-    <div class="card">
-      <div class="row" style="justify-content:flex-start;gap:14px;margin-bottom:14px">
-        <div class="avatar" style="width:52px;height:52px;font-size:18px">${initials(D.meta.by)}</div>
-        <div><b style="font-size:16.5px">${esc(D.meta.by||'Belum Diatur')}</b><div class="sub">${esc(D.meta.role)} • ${esc(D.meta.dept)}</div><div class="code">NIK/NIP: ${esc(D.meta.nik||'-')} • ${esc(D.meta.shift)}</div></div>
+  <div style="max-width:620px;margin:0 auto">
+    <div class="hub-card">
+      <div class="hub-cover"></div>
+      <div class="hub-av">${initials(D.meta.by)}</div>
+      <div class="hub-body">
+        <h2>${esc(nama)}</h2>
+        <div class="hub-nik">${esc(nik)}</div>
+        <div class="hub-dept">${esc(dept)}</div>
+        <div class="hub-shift">📅 ${esc(D.meta.shift||'Shift 1')} • ${esc(D.meta.role||'Electrical Technician')}</div>
+        <button class="btn dark" data-a="editprof">View / Edit Profile</button>
       </div>
-      <div class="f-grid">
-        <div><label>Nama Lengkap Inspector</label><input id="p-by" value="${esc(D.meta.by)}" placeholder="Nama lengkap"></div>
-        <div><label>NIK / NIP</label><input id="p-nik" value="${esc(D.meta.nik)}" placeholder="Nomor induk karyawan"></div>
-        <div><label>Jabatan / Role</label><input id="p-role" value="${esc(D.meta.role)}" placeholder="Electrical Technician"></div>
-        <div><label>Departemen</label><input id="p-dept" value="${esc(D.meta.dept)}" placeholder="Maintenance Dept"></div>
-        <div><label>Shift Default</label><select id="p-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${D.meta.shift===s?' selected':''}>${s}</option>`).join('')}</select></div>
-        <div><label>GL / Supervisor (Reviewed By)</label><input id="p-sup" value="${esc(D.meta.sup)}" placeholder="Nama supervisor"></div>
-        <div><label>Engineer (Approved By)</label><input id="p-eng" value="${esc(D.meta.eng||'')}" placeholder="Nama engineer"></div>
-      </div>
-      <button class="btn" style="margin-top:14px" data-a="saveprofile">Simpan Profil</button>
     </div>
 
-    <div>
-      <div class="card">
-        <div class="row">
-          <div><div class="lbl">Analitik &amp; KPI</div><div class="sub">Lihat grafik tren 7 hari dan kepatuhan 9 area</div></div>
-          <button class="btn sec sm" data-a="tab" data-id="analytics">Buka →</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="lbl">Tampilan Aplikasi</div>
-        <div class="seg">
-          ${[['auto','Otomatis'],['light','Terang'],['dark','Gelap']].map(x=>`<button class="${th===x[0]?'on na':''}" data-a="theme" data-v="${x[0]}">${x[1]}</button>`).join('')}
-        </div>
-      </div>
-      <div class="card">
-        <div class="lbl">Aplikasi Mobile &amp; Web (PWA)</div>
-        <div class="sub" style="margin-top:4px">Install ke HP Android/iPhone atau Desktop Chrome/Edge agar tampil seperti aplikasi native dan bekerja offline.</div>
-        ${S.installPrompt?`<button class="btn" style="margin-top:10px" data-a="install">Install Aplikasi Sekarang</button>`:`<div class="subcard" style="margin-top:10px;font-size:12px"><b>Cara Install:</b><br>• Android Chrome: Menu (⋮) → <i>Tambahkan ke Layar Utama</i><br>• iPhone Safari: Bagikan → <i>Tambah ke Layar Utama</i><br>• PC Chrome/Edge: Ikon Install di bilah alamat</div>`}
-      </div>
-      <div class="card">
-        <div class="lbl">Backup, Export Excel &amp; Data</div>
-        <div class="btn-row">
-          <button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>
-          <button class="btn sec sm" data-a="backup">Backup (.json)</button>
-        </div>
-        <label style="margin-top:12px">Restore Database (.json)</label>
-        <input type="file" id="restore-file" accept=".json,application/json">
-        <div class="btn-row" style="margin-top:14px">
-          <button class="btn out sm" data-a="seeddemo">Isi Data Demo</button>
-          <button class="btn dg sm" data-a="clearall">Hapus Semua Data</button>
-        </div>
-      </div>
+    <div class="hub-menu">
+      ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Virtual ID Card','vidcard','Kartu Identitas Digital MA × BDMS')}
+      ${item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik KPI &amp; Grafik','openanalytics')}
+      ${item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Export Excel (.xlsx) Multi-Sheet','xlsxall','Unduh semua laporan berlogo MA & BDMS')}
+      ${item('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>','App Settings &amp; Backup Data','appsettings','Tema, Backup/Restore JSON, Demo Data')}
+      ${item('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>','Privacy Policy &amp; Info Aplikasi','privacy')}
     </div>
   </div>`;
+}
+
+function openEditProfile(){
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Edit Profil Inspector</h2>
+  <div class="sub" style="margin-bottom:10px">Identitas ini otomatis mengisi form inspeksi &amp; Berita Acara Excel</div>
+  <div class="f-grid">
+    <div><label>Nama Lengkap</label><input id="p-by" value="${esc(D.meta.by)}" placeholder="Nama lengkap"></div>
+    <div><label>NIK / NIP</label><input id="p-nik" value="${esc(D.meta.nik)}" placeholder="Contoh: 0262410026"></div>
+    <div><label>Jabatan / Role</label><input id="p-role" value="${esc(D.meta.role)}" placeholder="Electrical Technician"></div>
+    <div><label>Departemen</label><input id="p-dept" value="${esc(D.meta.dept)}" placeholder="Fix Plant Maintenance"></div>
+    <div><label>Shift Default</label><select id="p-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${D.meta.shift===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label>GL / Supervisor (Reviewed By)</label><input id="p-sup" value="${esc(D.meta.sup)}" placeholder="Nama supervisor"></div>
+    <div><label>Engineer (Approved By)</label><input id="p-eng" value="${esc(D.meta.eng||'')}" placeholder="Nama engineer"></div>
+  </div>
+  <button class="btn dark" style="margin-top:16px" data-a="saveprofile">Simpan Profil</button>
+  <button class="btn out" style="margin-top:8px" data-a="close">Tutup</button>`);
+}
+
+function openVirtualId(){
+  sheet(`<div class="vid-card">
+    <div class="vid-top">
+      <img src="${LOGO_MA_SRC}" alt="MA">
+      <b style="font-size:12px;letter-spacing:.5px">EMPLOYEE ID</b>
+      <img src="${LOGO_BDMS_SRC}" alt="BDMS">
+    </div>
+    <div class="vid-body">
+      <div class="vid-av">${initials(D.meta.by)}</div>
+      <h2 style="font-size:18px">${esc(D.meta.by||'M. Husnu Shodeq')}</h2>
+      <div class="code" style="color:#991b1b;margin:3px 0">${esc(D.meta.nik||'NIK/NIP Belum Diisi')}</div>
+      <div class="sub" style="color:#334155">${esc(D.meta.role||'Electrical Technician')}</div>
+      <div class="sub" style="color:#64748b">PT Mitrabara Adiperdana Tbk • ${esc(D.meta.dept||'Maintenance Dept')}</div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:11.5px;color:#475569">
+        <span>Shift: <b>${esc(D.meta.shift||'Shift 1')}</b></span>
+        <span>Status: <b style="color:#059669">ACTIVE ✓</b></span>
+      </div>
+    </div>
+  </div>
+  <button class="btn dark" data-a="editprof">Edit Data Profil</button>
+  <button class="btn out" style="margin-top:8px" data-a="close">Tutup</button>`);
+}
+
+function openAppSettings(){
+  const th=D.meta.theme||'auto';
+  sheet(`<h2 style="font-size:18px;margin-bottom:10px">App Settings &amp; Data</h2>
+  <div class="card">
+    <div class="lbl">Tema Tampilan</div>
+    <div class="seg">${[['auto','Otomatis'],['light','Terang'],['dark','Gelap']].map(x=>`<button class="${th===x[0]?'on na':''}" data-a="theme" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+  </div>
+  ${S.installPrompt?`<div class="card"><div class="lbl">Install Aplikasi</div><button class="btn dark" style="margin-top:8px" data-a="install">Install ke Layar Utama</button></div>`:''}
+  <div class="card">
+    <div class="lbl">Backup &amp; Restore Database</div>
+    <div class="btn-row">
+      <button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>
+      <button class="btn sec sm" data-a="backup">Backup (.json)</button>
+    </div>
+    <label style="margin-top:12px">Restore Database (.json)</label>
+    <input type="file" id="restore-file" accept=".json,application/json">
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn out sm" data-a="seeddemo">Isi Data Demo</button>
+      <button class="btn dg sm" data-a="clearall">Hapus Semua Data</button>
+    </div>
+  </div>
+  <button class="btn out" data-a="close">Tutup</button>`);
+}
+
+function openPrivacySheet(){
+  sheet(`<h2 style="font-size:18px;margin-bottom:6px">Privacy Policy &amp; Info Aplikasi</h2>
+  <div class="card">
+    <b>MA × BDMS Inspect (v1.1.0)</b>
+    <div class="sub" style="margin-top:6px">Aplikasi Inspeksi Preventif untuk operasional <b>PT Mitrabara Adiperdana Tbk</b> &amp; <b>PT Baradinamika Muda Sukses</b>.</div>
+    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal &amp; Offline:</b> Seluruh data inspeksi, foto temuan, tanda tangan, dan profil disimpan secara lokal di perangkat pengguna (`localStorage`) dan tidak dikirim ke server eksternal.<br>• <b>Ekspor Dokumen:</b> File `.xlsx` disimpan ke `Documents/MA_Inspect/` dan hanya dibagikan atas persetujuan pengguna.</div>
+  </div>
+  <button class="btn out" data-a="close">Tutup</button>`);
+}
+
+function openSearchSheet(){
+  sheet(`<h2 style="font-size:18px;margin-bottom:8px">Cari Unit &amp; Riwayat</h2>
+  <input id="gsearch" placeholder="Ketik nama panel, motor, lokasi, atau inspector..." autofocus>
+  <div id="gsearch-res" style="margin-top:12px"></div>
+  <button class="btn out" style="margin-top:10px" data-a="close">Tutup</button>`);
+  renderGlobalSearch('');
+}
+function renderGlobalSearch(q){
+  const el=$('gsearch-res');if(!el)return;
+  const s=q.trim().toLowerCase();
+  const uMatch=ALL_UNITS.filter(u=>!s||(u.loc+' '+u.cat).toLowerCase().includes(s)).slice(0,6);
+  const hMatch=D.insp.filter(i=>!s||(i.loc+' '+i.by+' '+i.ftitle).toLowerCase().includes(s)).slice(0,4);
+  el.innerHTML=`<div class="code" style="margin-bottom:6px">UNIT INSPEKSI (${uMatch.length})</div>`
+    +(uMatch.length?uMatch.map(u=>`<div class="subcard row" style="margin-top:6px;cursor:pointer" data-a="inspectunit" data-fid="${u.fid}" data-loc="${esc(u.loc)}"><div><b>${esc(u.loc)}</b><div class="sub">${esc(u.cat)}</div></div><span class="badge b-mu">Inspeksi</span></div>`).join(''):'<div class="sub">Tidak ada unit cocok</div>')
+    +(hMatch.length?`<div class="code" style="margin:12px 0 6px">RIWAYAT TERBARU (${hMatch.length})</div>`+hMatch.map(i=>`<div class="subcard row" style="margin-top:6px;cursor:pointer" data-a="openhist" data-id="${i.id}"><div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} • ${fdt(i.dt)}</div></div><span class="badge ${i.st==='baik'?'b-ok':'b-ng'}">${i.st==='baik'?'Baik':'Temuan'}</span></div>`).join(''):'');
 }
 
 function copyWA(i){
@@ -2006,42 +2234,47 @@ function renderChrome(){
 
   $('topbar').innerHTML=`
     <div class="tb-left">
-      <div class="tb-mob-logos"><img src="${LOGO_MA_SRC}" alt="MA"><img src="${LOGO_BDMS_SRC}" alt="BDMS"></div>
-      <div class="tb-title">${curNav[1]}</div>
+      <div class="tb-brand-mob">
+        <img src="${LOGO_MA_SRC}" alt="MA">
+        <span>MITRABARA<br>ADIPERDANA</span>
+      </div>
+      <div class="tb-title${S.tab==='home'?' hide-mob':''}">${S.tab==='profile'?'My Hub':curNav[1]}</div>
     </div>
     <div class="tb-right">
-      ${S.installPrompt?`<button class="icon-btn" data-a="install">Install</button>`:''}
-      <button class="icon-btn" data-a="cycletheme" title="Ganti Tema">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-      </button>
-      <button class="icon-btn" data-a="tab" data-id="hist" title="Temuan Terbuka">
+      ${S.installPrompt?`<button class="icon-btn" data-a="install" title="Install App">Install</button>`:''}
+      <button class="icon-btn" data-a="tab" data-id="hist" title="Tasks &amp; Temuan">
         <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-        ${openCnt?'<span class="dot-ping"></span>':''}
+        ${openCnt?`<span class="bell-cnt">${openCnt}</span>`:''}
       </button>
-      <button class="icon-btn" data-a="tab" data-id="profile" style="padding:2px 8px 2px 3px">
-        <div class="avatar" style="width:28px;height:28px;font-size:11px;flex-basis:28px">${initials(D.meta.by)}</div>
-        <span style="max-width:90px;overflow:hidden;text-overflow:ellipsis">${esc((D.meta.by||'Profil').split(' ')[0])}</span>
+      <button class="icon-btn" data-a="searchsheet" title="Cari Unit &amp; Riwayat">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
     </div>`;
 
   const mobTabs=[
-    ['home','Beranda',NAV[0][2]],
-    ['units','Unit',NAV[2][2]],
-    ['form','Inspeksi','<path d="M12 5v14M5 12h14"/>',true],
-    ['hist','Riwayat',NAV[3][2]],
-    ['profile','Menu',NAV[5][2]]
+    ['home','Dashboard',NAV[0][2]],
+    ['hist','Tasks',NAV[3][2]],
+    ['form','','<path d="M12 5v14M5 12h14"/>',true],
+    ['apps','Apps',NAV[2][2]],
+    ['profile','My Hub',NAV[5][2]]
   ];
-  $('bnav').innerHTML=mobTabs.map(t=>`
-    <button class="${S.tab===t[0]?'on':''}${t[3]?' fab-btn':''}" data-a="tab" data-id="${t[0]}">
-      ${t[3]?`<span class="fab-circle"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`:`<svg viewBox="0 0 24 24">${t[2]}</svg>`}
-      <span>${t[1]}</span>
+  const activeTab=(S.tab==='units'||S.tab==='analytics')?'apps':S.tab;
+  $('bnav').innerHTML=`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#6b151b"/></svg>`
+    +mobTabs.map(t=>`
+    <button class="${activeTab===t[0]?'on':''}${t[3]?' fab-btn':''}" data-a="tab" data-id="${t[0]}">
+      ${t[3]?`<span class="fab-circle"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`:`<span class="b-ic-box"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`}
+      ${t[1]?`<span>${t[1]}</span>`:''}
       ${t[0]==='hist'&&openCnt?`<span class="b-badge">${openCnt}</span>`:''}
     </button>`).join('');
 }
 
 function render(){
   renderChrome();
-  $('app').innerHTML={home,units,form,hist,analytics,profile}[S.tab]();
+  const el=$('app');
+  el.classList.remove('anim-in');
+  void el.offsetWidth;
+  el.classList.add('anim-in');
+  el.innerHTML={home,apps,units,form,hist,analytics,profile}[S.tab]();
   if(S.tab==='form')initSigPad();
 }
 
@@ -2056,12 +2289,22 @@ document.addEventListener('click',async e=>{
   if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
   if(a==='tab'){S.tab=id;S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
+  else if(a==='slide'){S.slide=parseInt(t.dataset.v,10)||0;render()}
+  else if(a==='appssub'){S.appsSub=t.dataset.v;S.tab='apps';render()}
+  else if(a==='openapps'){S.appsSub=t.dataset.sub||'forms';S.tab='apps';render();window.scrollTo(0,0)}
+  else if(a==='openanalytics'){S.tab='apps';S.appsSub='analytics';render();window.scrollTo(0,0)}
+  else if(a==='editprof'){openEditProfile()}
+  else if(a==='vidcard'){openVirtualId()}
+  else if(a==='appsettings'){openAppSettings()}
+  else if(a==='privacy'){openPrivacySheet()}
+  else if(a==='searchsheet'){openSearchSheet()}
   else if(a==='startform'||a==='pickform'){S.fid=id;S.tab='form';S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
   else if(a==='ucat'){S.ucat=t.dataset.v;render()}
   else if(a==='hst'){S.hst=t.dataset.v;render()}
-  else if(a==='openhist'){S.tab='hist';S.open=id;render();window.scrollTo(0,0)}
+  else if(a==='openhist'){sheet();S.tab='hist';S.open=id;render();window.scrollTo(0,0)}
   else if(a==='open'){S.open=S.open===id?null:id;render()}
   else if(a==='inspectunit'){
+    sheet();
     const fid=t.dataset.fid,loc=t.dataset.loc,f=FMAP[fid],dr=getDraft(fid);
     if(f.locField)dr.data[f.locField]=loc;
     save();S.fid=fid;S.tab='form';S.missing=[];S.locQ='';render();window.scrollTo(0,0);
@@ -2138,7 +2381,7 @@ document.addEventListener('click',async e=>{
   else if(a==='printtbl'){printTableReport(id,filteredHist().filter(x=>x.fid===id).sort((a,b)=>a.t-b.t))}
   else if(a==='printtbl1'){const i=D.insp.find(x=>x.id===id);if(i)printTableReport(i.fid,[i])}
   else if(a==='close'){sheet()}
-  else if(a==='theme'){D.meta.theme=t.dataset.v;save();applyTheme();render()}
+  else if(a==='theme'){D.meta.theme=t.dataset.v;save();applyTheme();openAppSettings();renderChrome()}
   else if(a==='cycletheme'){
     const ord=['auto','light','dark'],nx=ord[(ord.indexOf(D.meta.theme||'auto')+1)%3];
     D.meta.theme=nx;save();applyTheme();render();toast('Tema: '+{auto:'Otomatis',light:'Terang',dark:'Gelap'}[nx]);
@@ -2146,11 +2389,11 @@ document.addEventListener('click',async e=>{
   else if(a==='saveprofile'){
     D.meta.by=$('p-by').value.trim();D.meta.nik=$('p-nik').value.trim();
     D.meta.role=$('p-role').value.trim()||'Electrical Technician';
-    D.meta.dept=$('p-dept').value.trim()||'Maintenance Dept';
+    D.meta.dept=$('p-dept').value.trim()||'Fix Plant Maintenance';
     D.meta.shift=$('p-shift').value;
     D.meta.sup=$('p-sup').value.trim()||'Kriswantoro';
     D.meta.eng=$('p-eng').value.trim()||'';
-    save();render();toast('Profil disimpan');
+    save();sheet();render();toast('Profil disimpan');
   }
   else if(a==='backup'){
     downloadFile(`backup_inspeksi_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(D,null,2),'application/json');
@@ -2170,6 +2413,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='uq'){S.uq=t.value;$('ulist').innerHTML=unitListHtml()}
   else if(t.id==='hq'){S.hq=t.value;$('hlist').innerHTML=histListHtml()}
+  else if(t.id==='gsearch'){renderGlobalSearch(t.value)}
   else if(t.id==='locq'){
     S.locQ=t.value;
     const f=FMAP[S.fid],dr=getDraft(S.fid),sel=$('sel-'+f.locField);
@@ -2230,6 +2474,10 @@ document.addEventListener('change',async e=>{
   }
 });
 
+const spMa=$('sp-ma'),spBd=$('sp-bd');
+if(spMa)spMa.src=LOGO_MA_SRC;
+if(spBd)spBd.src=LOGO_BDMS_SRC;
+setTimeout(hideSplash,1350);
 render();
 </script>
 </body>
