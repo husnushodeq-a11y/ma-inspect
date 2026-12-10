@@ -430,6 +430,61 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
   table.xl{width:100%;font-size:8.5px}
   table.xl th,table.xl td{padding:3px 3px}
 }
+
+/* Auth / Login Screen & Role Badges */
+body.auth-locked .shell,body.auth-locked .bnav{display:none!important}
+#login-screen{
+  display:none;min-height:100vh;padding:24px 16px calc(28px + env(safe-area-inset-bottom,0px));
+  background:radial-gradient(circle at 50% 0%,#fdebec 0%,var(--bg) 52%);
+  align-items:center;justify-content:center;
+}
+body.auth-locked #login-screen{display:flex}
+.login-wrap{width:100%;max-width:410px;animation:viewIn .35s var(--ease)}
+.login-hero{
+  border-radius:22px 22px 0 0;padding:26px 22px 44px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,#680f14 0%,#d4232b 62%,#a3161d 100%);
+  position:relative;overflow:hidden;
+}
+.login-hero::before{
+  content:"";position:absolute;inset:0;opacity:.14;pointer-events:none;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 14px,rgba(255,255,255,.22) 14px,rgba(255,255,255,.22) 16px);
+}
+.login-logo{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  background:#fff;border-radius:16px;padding:10px 18px;box-shadow:0 12px 26px rgba(0,0,0,.25);
+}
+.login-logo img{height:38px;width:auto;display:block;object-fit:contain}
+.login-hero h1{position:relative;margin-top:14px;font-size:18px;font-weight:800;letter-spacing:.3px}
+.login-hero p{position:relative;margin-top:2px;font-size:12px;opacity:.88}
+.login-card{
+  position:relative;z-index:2;margin:-24px 10px 0;background:var(--card);border:1px solid var(--bd);
+  border-radius:18px;padding:22px 18px 20px;box-shadow:var(--sh2);
+}
+.login-err{
+  display:none;margin-top:12px;padding:10px 12px;border-radius:10px;
+  background:var(--ngs);color:var(--ng);border:1px solid var(--prb);font-size:12.5px;font-weight:600;
+}
+.login-err.on{display:block}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.pass-eye{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;
+  color:var(--mu);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.pass-eye:hover{color:var(--tx);background:var(--bg)}
+.role-info{
+  margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd);
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;
+}
+.role-box{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.role-box b{display:block;font-size:11.5px;margin-bottom:2px}
+.role-box span{color:var(--mu);line-height:1.3;display:block}
+.role-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;
+  font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;
+}
+.role-master{background:var(--prs);color:var(--pr);border:1px solid var(--prb)}
+.role-op{background:var(--oks);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -442,6 +497,7 @@ table.xl .c-na{background:#92d050!important;color:#000!important;font-weight:700
   <div class="sp-sub">Maintenance Inspection System</div>
   <div class="sp-bar"><div></div></div>
 </div>
+<div id="login-screen"></div>
 <div class="shell">
   <aside class="sidebar" id="sidebar"></aside>
   <div class="main-wrap">
@@ -465,7 +521,9 @@ if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App){
     const lb=$('lightbox'),sh=$('sheet');
     if(lb&&lb.className==='on'){lb.className='';return}
     if(sh&&sh.className==='on'){sheet();return}
-    if(S.tab!=='home'){S.tab='home';render();window.scrollTo(0,0);return}
+    if(!curUser()){window.Capacitor.Plugins.App.exitApp();return}
+    const homeTab=isMaster()?'home':'form';
+    if(S.tab!==homeTab){S.tab=homeTab;render();window.scrollTo(0,0);return}
     window.Capacitor.Plugins.App.exitApp();
   });
 }
@@ -870,12 +928,62 @@ const NAV=[
   ['profile','My Hub','<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>']
 ];
 
+const NAV_INSPECTOR=[
+  ['form','Inspeksi Baru',NAV[1][2]],
+  ['myship','Hasil Kiriman',NAV[3][2]],
+  ['profile','Akun Saya',NAV[5][2]]
+];
+
+function hashPass(username,pass){
+  const s=`MA::${String(username||'').trim().toLowerCase()}::${String(pass||'')}`;
+  let h1=0x811c9dc5,h2=0x9e3779b9;
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i);
+    h1=Math.imul(h1^c,0x01000193)>>>0;
+    h2=Math.imul((h2^(c+i*31))>>>0,0x85ebca6b)>>>0;
+  }
+  return 'h1:'+h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');
+}
+
+function defaultUsers(meta){
+  return [
+    {
+      id:'u_master',username:'master',name:(meta&&meta.by)||'M. Husnu Shodeq',
+      nik:(meta&&meta.nik)||'0262410026',role:'master',
+      job:'Master Administrator',dept:(meta&&meta.dept)||'Fix Plant Maintenance',
+      shift:(meta&&meta.shift)||'Shift 1',active:true,passHash:hashPass('master','master123')
+    },
+    {
+      id:'u_insp',username:'inspector',name:'Inspector Lapangan',
+      nik:'',role:'inspector',
+      job:'Electrical Technician',dept:'Fix Plant Maintenance',
+      shift:'Shift 1',active:true,passHash:hashPass('inspector','123456')
+    }
+  ];
+}
+
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defaultState=()=>({
   insp:[],
   drafts:{},
-  meta:{by:'',nik:'',role:'Electrical Technician',dept:'Maintenance Dept',shift:'Shift 1',sup:'Kriswantoro',eng:'Engineer Maintenance',theme:'auto',autoExcel:true}
+  meta:{by:'',nik:'',role:'Electrical Technician',dept:'Maintenance Dept',shift:'Shift 1',sup:'Kriswantoro',eng:'Engineer Maintenance',theme:'auto',autoExcel:true},
+  users:defaultUsers(),
+  session:null
 });
+
+function ensureAuthState(st){
+  if(!Array.isArray(st.users)||!st.users.some(u=>u.role==='master'&&u.active!==false)){
+    const def=defaultUsers(st.meta);
+    const cur=Array.isArray(st.users)?st.users:[];
+    def.forEach(du=>{if(!cur.some(x=>x.username===du.username))cur.push(du)});
+    st.users=cur;
+  }
+  if(st.session&&st.session.userId){
+    const u=st.users.find(x=>x.id===st.session.userId&&x.active!==false);
+    if(!u)st.session=null;
+  }
+  return st;
+}
 
 function migrateRecord(rec){
   let r=rec;
@@ -896,13 +1004,68 @@ let D=(()=>{
       const p=JSON.parse(r);
       const merged={...defaultState(),...p,meta:{...defaultState().meta,...(p.meta||{})}};
       merged.insp=(merged.insp||[]).map(migrateRecord);
-      return merged;
+      return ensureAuthState(merged);
     }
   }catch(e){}
-  return defaultState();
+  return ensureAuthState(defaultState());
 })();
 
-let S={tab:'home',appsSub:'forms',slide:0,fid:FORMS[0].id,uq:'',ucat:'Semua',ust:'Semua',hq:'',hfid:'Semua',hst:'Semua',locQ:'',open:null,missing:[],installPrompt:null};
+const curUser=()=>{
+  if(!D.session||!D.session.userId||!Array.isArray(D.users))return null;
+  return D.users.find(u=>u.id===D.session.userId&&u.active!==false)||null;
+};
+const isMaster=()=>{const u=curUser();return !!(u&&u.role==='master')};
+const verifyPass=(u,pass)=>!!(u&&u.passHash===hashPass(u.username,pass));
+
+function syncUserMeta(u){
+  if(!u)return;
+  if(u.name&&u.username!=='inspector')D.meta.by=u.name;
+  else if(u.username==='inspector'&&u.nik==='')D.meta.by='';
+  if(u.nik!=null)D.meta.nik=u.nik;
+  if(u.job)D.meta.role=u.job;
+  if(u.dept)D.meta.dept=u.dept;
+  if(u.shift)D.meta.shift=u.shift;
+}
+
+function myRecords(){
+  const u=curUser();
+  if(!u)return [];
+  if(u.role==='master')return D.insp;
+  return D.insp.filter(i=>i.uid===u.id||(i.uid==null&&u.nik&&i.nik===u.nik));
+}
+
+function loginWith(ident,pass){
+  const q=String(ident||'').trim().toLowerCase();
+  if(!q||!pass)return {ok:false,msg:'Masukkan username/NIK dan password'};
+  const u=(D.users||[]).find(x=>x.username.toLowerCase()===q||(x.nik&&x.nik.toLowerCase()===q));
+  if(!u)return {ok:false,msg:'Akun tidak ditemukan'};
+  if(u.active===false)return {ok:false,msg:'Akun dinonaktifkan oleh Master'};
+  if(!verifyPass(u,pass))return {ok:false,msg:'Password salah'};
+  D.session={userId:u.id,at:Date.now()};
+  syncUserMeta(u);
+  Object.keys(D.drafts||{}).forEach(fid=>{
+    const dr=D.drafts[fid];
+    if(dr&&dr.uid&&dr.uid!==u.id&&dr.data){
+      delete dr.data.INSPECTOR;delete dr.data.Inspector;delete dr.data.NIK_NIP;
+      dr.uid=u.id;
+    }
+  });
+  S.tab=u.role==='master'?'home':'form';
+  S.open=null;S.missing=[];
+  save();
+  return {ok:true,user:u};
+}
+
+function logout(){
+  D.session=null;
+  S.open=null;S.missing=[];
+  sheet();
+  save();
+  render();
+  toast('Anda telah keluar dari akun');
+}
+
+let S={tab:isMaster()?'home':'form',appsSub:'forms',slide:0,fid:FORMS[0].id,uq:'',ucat:'Semua',ust:'Semua',hq:'',hfid:'Semua',hst:'Semua',locQ:'',open:null,missing:[],installPrompt:null};
 let tm,saveTm,sigCtx=null,sigDrawing=false;
 
 function hideSplash(){
@@ -1421,8 +1584,10 @@ function unitDue(u){
 }
 
 function getDraft(fid){
-  if(!D.drafts[fid])D.drafts[fid]={data:{},foto:[],sig:''};
+  const u=curUser();
+  if(!D.drafts[fid])D.drafts[fid]={data:{},foto:[],sig:'',uid:u?u.id:''};
   const dr=D.drafts[fid],f=FMAP[fid];
+  if(!dr.uid&&u)dr.uid=u.id;
   const inspF=f.flat.find(x=>x.id==='INSPECTOR'||x.id==='Inspector');
   const nikF=f.flat.find(x=>x.id==='NIK_NIP');
   const dtF=f.flat.find(x=>x.t==='datetime'&&x.req);
@@ -1741,7 +1906,7 @@ function form(){
   const dr=getDraft(f.id),pg=formProgress(f,dr);
   const hasYtta=f.flat.some(x=>x.t==='ytta');
   const curLoc=f.locField?dr.data[f.locField]:f.locStatic;
-  const hasPrev=curLoc&&D.insp.some(i=>i.fid===f.id&&(f.locField?i.loc===curLoc:true));
+  const hasPrev=curLoc&&myRecords().some(i=>i.fid===f.id&&(f.locField?i.loc===curLoc:true));
 
   return `
   <div class="pills">${FORMS.map(x=>`<button class="pill${x.id===f.id?' on':''}" data-a="pickform" data-id="${x.id}">${esc(x.short)}</button>`).join('')}</div>
@@ -1776,7 +1941,7 @@ function form(){
   </div>
   <label class="chk-inline">
     <input type="checkbox" id="auto-excel" ${D.meta.autoExcel!==false?'checked':''}>
-    <span>Otomatis unduh file tabel Excel (.xlsx) rapi setelah dikirim</span>
+    <span>Otomatis buat / kirim file Excel (.xlsx) setelah inspeksi dikirim</span>
   </label>
   <button class="btn" style="padding:14px" data-a="submitform">Kirim &amp; Simpan Inspeksi</button>`;
 }
@@ -1803,6 +1968,7 @@ function updateProgressInPlace(){
 }
 
 function saveCurrentForm(){
+  const u=curUser(),master=isMaster();
   const f=FMAP[S.fid],dr=getDraft(f.id);
   const missing=f.flat.filter(x=>x.req&&!String(dr.data[x.id]||'').trim()).map(x=>x.id);
   if(missing.length){
@@ -1828,19 +1994,23 @@ function saveCurrentForm(){
 
   const rec={
     id:uid(),fid:f.id,ftitle:f.title,loc,by,nik,shift:D.meta.shift||'Shift 1',
+    uid:u?u.id:'',uname:u?u.username:'',urole:u?u.role:'inspector',
     dt:dr.data[dtF.id]||nowLocal(),
     t:dr.data[dtF.id]?new Date(dr.data[dtF.id]).getTime()||Date.now():Date.now(),
     data:{...dr.data},foto:[...(dr.foto||[])],sig:dr.sig||'',
     issues,st:issues.length?'tindak':'baik',done:false
   };
-  D.meta.by=by;D.meta.nik=nik;
+  if(master||(u&&u.nik==='')){D.meta.by=by;if(master)D.meta.nik=nik;}
   D.insp.unshift(rec);
   delete D.drafts[f.id];
   save();
 
-  if(D.meta.autoExcel!==false)exportFormXlsx(f.id);
+  if(D.meta.autoExcel!==false){
+    if(master)exportFormXlsx(f.id);
+    else exportFormXlsx(f.id,[rec]);
+  }
 
-  S.tab='hist';S.hfid=f.id;S.open=rec.id;
+  S.tab=master?'hist':'myship';S.hfid=f.id;S.open=rec.id;
   render();window.scrollTo(0,0);
   sheet(`
     <div style="text-align:center;padding:8px 0">
@@ -1850,11 +2020,17 @@ function saveCurrentForm(){
       <div class="sub" style="margin-top:2px">${issues.length?`${issues.length} temuan di luar standar ditandai merah di Excel`:'Semua parameter sesuai standar'}</div>
     </div>
     <div class="btn-row" style="margin-top:14px">
-      <button class="btn ok" data-a="xlsxform" data-id="${f.id}">Download Excel (.xlsx)</button>
-      <button class="btn sec" data-a="printtbl" data-id="${f.id}">Cetak Tabel / PDF</button>
+      <button class="btn ok" data-a="${master?'xlsxform':'xlsx1'}" data-id="${master?f.id:rec.id}">Kirim / Download Excel (.xlsx)</button>
+      <button class="btn sec" data-a="${master?'printtbl':'printtbl1'}" data-id="${master?f.id:rec.id}">Cetak Tabel / PDF</button>
     </div>
-    <button class="btn out" style="margin-top:8px" data-a="wa" data-id="${rec.id}">Salin Ringkasan WhatsApp</button>
-    <button class="btn out" style="margin-top:8px" data-a="close">Tutup &amp; Lihat Riwayat</button>
+    <div class="btn-row">
+      <button class="btn" data-a="waopen" data-id="${rec.id}">Kirim Hasil via WhatsApp</button>
+      <button class="btn out" data-a="wa" data-id="${rec.id}">Salin Ringkasan WA</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn sec" data-a="againform">Isi Inspeksi Lain</button>
+      <button class="btn out" data-a="close">Tutup</button>
+    </div>
   `);
 }
 
@@ -1870,6 +2046,7 @@ function openResolveModal(id){
 
 function detailHtml(i){
   const f=FMAP[i.fid];if(!f)return '';
+  const master=isMaster();
   let lastPath='';
   const rows=f.flat.map(x=>{
     const p=x.path.join(' › ');
@@ -1880,7 +2057,7 @@ function detailHtml(i){
     return head+`<div class="item row"><span style="flex:1">${esc(x.lbl)}</span><b style="text-align:right;color:${bad?'var(--ng)':'inherit'}">${esc(disp)}</b></div>`;
   }).join('');
 
-  return `<div class="sub" style="margin-top:10px">Inspector: <b>${esc(i.by)}</b> (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')} • ${fdt(i.dt)}</div>`
+  return `<div class="sub" style="margin-top:10px">Inspector: <b>${esc(i.by)}</b> (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')} • ${fdt(i.dt)}${master&&i.uname?` • Akun: <b>@${esc(i.uname)}</b>`:''}</div>`
     +(i.issues&&i.issues.length?`<div class="subcard" style="border-color:var(--ng);margin-top:10px"><b style="color:var(--ng);font-size:12.5px">Temuan Di Luar Standar (${i.issues.length}):</b>${i.issues.map(is=>`<div class="sub" style="color:var(--tx);margin-top:3px">• ${esc(is.lbl)}: <b>${esc(is.val)}</b> (${esc(is.msg)})</div>`).join('')}</div>`:'')
     +(i.done?`<div class="subcard" style="border-color:var(--ok);margin-top:10px"><b style="color:var(--ok);font-size:12.5px">Sudah Ditangani</b><div class="sub" style="color:var(--tx);margin-top:3px">Oleh: <b>${esc(i.doneBy||'-')}</b> (${i.doneAt?fdt(i.doneAt):'-'})<br>${esc(i.doneNote||'Selesai ditindaklanjuti')}</div></div>`:'')
     +rows
@@ -1888,11 +2065,12 @@ function detailHtml(i){
     +(i.sig?`<div style="margin-top:12px"><div class="code">TANDA TANGAN INSPECTOR</div><img src="${i.sig}" style="height:64px;background:#fff;border:1px solid var(--bd);border-radius:8px;margin-top:4px;padding:4px"></div>`:'')
     +`<div class="btn-row" style="margin-top:14px">
       <button class="btn ok sm" data-a="xlsx1" data-id="${i.id}">Excel (.xlsx)</button>
-      <button class="btn sec sm" data-a="printtbl1" data-id="${i.id}">Cetak Tabel / PDF</button>
-      <button class="btn sec sm" data-a="wa" data-id="${i.id}">Salin WA</button>
+      <button class="btn sec sm" data-a="printtbl1" data-id="${i.id}">Cetak / PDF</button>
+      <button class="btn sm" data-a="waopen" data-id="${i.id}">Kirim WA</button>
+      <button class="btn out sm" data-a="wa" data-id="${i.id}">Salin WA</button>
     </div>`
-    +(i.st==='tindak'&&!i.done?`<button class="btn" style="margin-top:10px" data-a="resolve" data-id="${i.id}">Tindak Lanjuti / Selesaikan</button>`:'')
-    +`<button class="btn dg" style="margin-top:8px" data-a="del" data-id="${i.id}">Hapus Riwayat</button>`;
+    +(master&&i.st==='tindak'&&!i.done?`<button class="btn" style="margin-top:10px" data-a="resolve" data-id="${i.id}">Tindak Lanjuti / Selesaikan</button>`:'')
+    +(master?`<button class="btn dg" style="margin-top:8px" data-a="del" data-id="${i.id}">Hapus Riwayat</button>`:'');
 }
 
 function filteredHist(){
@@ -1994,10 +2172,45 @@ function analytics(){
   </div>`;
 }
 
+function myship(){
+  const u=curUser(),list=myRecords();
+  return `
+  <div class="card">
+    <div class="row" style="flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="role-pill role-op">Akun Biasa • Inspeksi &amp; Kirim</span></div>
+        <b style="font-size:16px">Hasil Inspeksi Saya (${list.length})</b>
+        <div class="sub">Kirim ulang file Excel (.xlsx), WhatsApp, atau PDF hasil inspeksi Anda</div>
+      </div>
+      <button class="btn sm" data-a="tab" data-id="form">+ Inspeksi Baru</button>
+    </div>
+  </div>
+  ${list.length?list.map(i=>{
+    const bc=i.st==='baik'?'b-ok':i.done?'b-mu':'b-ng';
+    const bt=i.st==='baik'?'Baik':i.done?'Sudah ditangani':'Ada temuan';
+    return `<div class="card">
+      <div class="row" style="cursor:pointer" data-a="open" data-id="${i.id}">
+        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')}</div></div>
+        <span class="badge ${bc}">${bt}</span>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn ok sm" data-a="xlsx1" data-id="${i.id}">Kirim Excel (.xlsx)</button>
+        <button class="btn sm" data-a="waopen" data-id="${i.id}">Kirim WhatsApp</button>
+        <button class="btn out sm" data-a="open" data-id="${i.id}">${S.open===i.id?'Tutup Detail':'Detail'}</button>
+      </div>
+      ${S.open===i.id?detailHtml(i):''}
+    </div>`;
+  }).join(''):`<div class="card empty">Belum ada inspeksi yang dikirim dari akun <b>${esc(u?u.username:'ini')}</b>.<div style="margin-top:10px"><button class="btn sm" data-a="tab" data-id="form">Mulai Inspeksi Sekarang</button></div></div>`}`;
+}
+
 function profile(){
-  const nama=D.meta.by||'M. Husnu Shodeq';
-  const nik=D.meta.nik||'Isi NIK/NIP';
-  const dept=`PT Mitrabara Adiperdana Tbk - ${D.meta.dept||'Fix Plant Maintenance'}`;
+  const u=curUser(),master=isMaster();
+  const nama=(u&&u.name)||D.meta.by||'Inspector MA';
+  const nik=(u&&u.nik)||D.meta.nik||'NIK/NIP Belum Diisi';
+  const dept=`PT Mitrabara Adiperdana Tbk - ${(u&&u.dept)||D.meta.dept||'Fix Plant Maintenance'}`;
+  const shift=(u&&u.shift)||D.meta.shift||'Shift 1';
+  const job=(u&&u.job)||D.meta.role||'Electrical Technician';
+  const userCnt=(D.users||[]).filter(x=>x.active!==false).length;
   const item=(ic,lbl,act,sub='')=>`<button class="hub-item" data-a="${act}">
     <svg viewBox="0 0 24 24">${ic}</svg>
     <div style="min-width:0;flex:1"><div>${lbl}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>
@@ -2007,27 +2220,32 @@ function profile(){
   <div style="max-width:620px;margin:0 auto">
     <div class="hub-card">
       <div class="hub-cover"></div>
-      <div class="hub-av">${initials(D.meta.by)}</div>
+      <div class="hub-av">${initials(nama)}</div>
       <div class="hub-body">
+        <div style="margin-bottom:6px"><span class="role-pill ${master?'role-master':'role-op'}">${master?'MASTER • ALL ACCESS':'AKUN BIASA • INSPEKSI & KIRIM'}</span></div>
         <h2>${esc(nama)}</h2>
-        <div class="hub-nik">${esc(nik)}</div>
+        <div class="hub-nik">@${esc(u?u.username:'-')} • ${esc(nik)}</div>
         <div class="hub-dept">${esc(dept)}</div>
-        <div class="hub-shift">📅 ${esc(D.meta.shift||'Shift 1')} • ${esc(D.meta.role||'Electrical Technician')}</div>
-        <button class="btn dark" data-a="editprof">View / Edit Profile</button>
+        <div class="hub-shift">📅 ${esc(shift)} • ${esc(job)}</div>
+        ${master?`<button class="btn dark" data-a="editprof">View / Edit Profile</button>`:''}
       </div>
     </div>
 
     <div class="hub-menu">
+      ${master?item('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>','Kelola Akun &amp; Hak Akses','manageusers',`${userCnt} akun aktif (Master &amp; Akun Biasa)`):''}
       ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Virtual ID Card','vidcard','Kartu Identitas Digital PT Mitrabara Adiperdana Tbk')}
-      ${item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik KPI &amp; Grafik','openanalytics')}
-      ${item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Export Excel (.xlsx) Multi-Sheet','xlsxall','Unduh semua laporan format Excel resmi')}
-      ${item('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>','App Settings &amp; Backup Data','appsettings','Tema, Backup/Restore JSON, Demo Data')}
+      ${item('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>','Ubah Password Akun Saya','changepass','Ganti password login untuk @'+esc(u?u.username:''))}
+      ${master?item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik KPI &amp; Grafik','openanalytics'):''}
+      ${master?item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Export Excel (.xlsx) Multi-Sheet','xlsxall','Unduh semua laporan format Excel resmi'):''}
+      ${master?item('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>','App Settings &amp; Backup Data','appsettings','Tema, Backup/Restore JSON, Demo Data'):item('<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>','Tema Tampilan','cycletheme','Ubah mode Otomatis / Terang / Gelap')}
       ${item('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>','Privacy Policy &amp; Info Aplikasi','privacy')}
     </div>
+    <button class="btn dg" data-a="logout">Keluar / Ganti Akun (Logout)</button>
   </div>`;
 }
 
 function openEditProfile(){
+  if(!isMaster()){toast('Akses khusus akun Master');return}
   sheet(`<h2 style="font-size:18px;margin-bottom:4px">Edit Profil Inspector</h2>
   <div class="sub" style="margin-bottom:10px">Identitas ini otomatis mengisi form inspeksi &amp; Berita Acara Excel</div>
   <div class="f-grid">
@@ -2044,29 +2262,102 @@ function openEditProfile(){
 }
 
 function openVirtualId(){
+  const u=curUser(),master=isMaster();
+  const nama=(u&&u.name)||D.meta.by||'Inspector MA';
+  const nik=(u&&u.nik)||D.meta.nik||'NIK/NIP Belum Diisi';
+  const job=(u&&u.job)||D.meta.role||'Electrical Technician';
+  const dept=(u&&u.dept)||D.meta.dept||'Fix Plant Maintenance';
+  const shift=(u&&u.shift)||D.meta.shift||'Shift 1';
   sheet(`<div class="vid-card">
     <div class="vid-top">
       <img src="${LOGO_MA_SRC}" alt="MA">
       <b style="font-size:11.5px;letter-spacing:.5px">MITRABARA ADIPERDANA</b>
-      <span style="font-size:10.5px;opacity:.9;font-weight:700">ID CARD</span>
+      <span style="font-size:10.5px;opacity:.9;font-weight:700">${master?'MASTER':'INSPECTOR'}</span>
     </div>
     <div class="vid-body">
-      <div class="vid-av">${initials(D.meta.by)}</div>
-      <h2 style="font-size:18px">${esc(D.meta.by||'M. Husnu Shodeq')}</h2>
-      <div class="code" style="color:#d4232b;margin:3px 0">${esc(D.meta.nik||'NIK/NIP Belum Diisi')}</div>
-      <div class="sub" style="color:#334155">${esc(D.meta.role||'Electrical Technician')}</div>
-      <div class="sub" style="color:#64748b">PT Mitrabara Adiperdana Tbk • ${esc(D.meta.dept||'Fix Plant Maintenance')}</div>
+      <div class="vid-av">${initials(nama)}</div>
+      <h2 style="font-size:18px">${esc(nama)}</h2>
+      <div class="code" style="color:#d4232b;margin:3px 0">${esc(nik)} • @${esc(u?u.username:'-')}</div>
+      <div class="sub" style="color:#334155">${esc(job)}</div>
+      <div class="sub" style="color:#64748b">PT Mitrabara Adiperdana Tbk • ${esc(dept)}</div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:11.5px;color:#475569">
-        <span>Shift: <b>${esc(D.meta.shift||'Shift 1')}</b></span>
-        <span>Status: <b style="color:#059669">ACTIVE ✓</b></span>
+        <span>Shift: <b>${esc(shift)}</b></span>
+        <span>Akses: <b style="color:${master?'#d4232b':'#059669'}">${master?'ALL ACCESS':'INSPEKSI & KIRIM'}</b></span>
       </div>
     </div>
   </div>
-  <button class="btn dark" data-a="editprof">Edit Data Profil</button>
+  ${master?`<button class="btn dark" data-a="editprof">Edit Data Profil</button>`:''}
   <button class="btn out" style="margin-top:8px" data-a="close">Tutup</button>`);
 }
 
+function openManageUsers(){
+  if(!isMaster()){toast('Akses khusus akun Master');return}
+  const me=curUser();
+  sheet(`<div class="row" style="margin-bottom:10px">
+    <div><h2 style="font-size:18px">Kelola Akun Pengguna</h2><div class="sub">Atur akun Master (All Access) &amp; Akun Biasa (Inspeksi &amp; Kirim)</div></div>
+    <button class="btn sm" data-a="adduser">+ Akun</button>
+  </div>
+  <div>${(D.users||[]).map(u=>{
+    const m=u.role==='master',isMe=me&&me.id===u.id,act=u.active!==false;
+    return `<div class="subcard" style="margin-top:8px">
+      <div class="row">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <b>${esc(u.name||u.username)}</b>
+            <span class="role-pill ${m?'role-master':'role-op'}">${m?'Master':'Akun Biasa'}</span>
+            ${!act?'<span class="badge b-ng">Nonaktif</span>':''}
+            ${isMe?'<span class="badge b-mu">Anda</span>':''}
+          </div>
+          <div class="sub">@${esc(u.username)} • NIK: ${esc(u.nik||'-')} • ${esc(u.shift||'Shift 1')}</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn out sm" data-a="edituser" data-id="${u.id}">Edit / Reset Pass</button>
+        ${!isMe?`<button class="btn sec sm" data-a="toggleuser" data-id="${u.id}">${act?'Nonaktifkan':'Aktifkan'}</button>`:''}
+        ${!isMe?`<button class="btn dg sm" data-a="deluser" data-id="${u.id}">Hapus</button>`:''}
+      </div>
+    </div>`;
+  }).join('')}</div>
+  <button class="btn out" style="margin-top:14px" data-a="close">Tutup</button>`);
+}
+
+function openUserForm(uidTarget){
+  if(!isMaster()){toast('Akses khusus akun Master');return}
+  const u=uidTarget?(D.users||[]).find(x=>x.id===uidTarget):null;
+  const isEdit=!!u,me=curUser(),isMe=isEdit&&me&&me.id===u.id;
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">${isEdit?'Edit Akun Pengguna':'Tambah Akun Baru'}</h2>
+  <div class="sub" style="margin-bottom:10px">${isEdit?'Kosongkan password jika tidak ingin menggantinya':'Buat akun Master atau Akun Biasa untuk tim'}</div>
+  <input type="hidden" id="u-id" value="${esc(u?u.id:'')}">
+  <div class="f-grid">
+    <div><label>Username Login <span class="req">*</span></label><input id="u-uname" value="${esc(u?u.username:'')}" ${isEdit?'readonly style="opacity:.7"':''} placeholder="Contoh: budi01"></div>
+    <div><label>${isEdit?'Password Baru (opsional)':'Password / PIN <span class="req">*</span>'}</label><input id="u-pass" type="password" placeholder="${isEdit?'Biarkan kosong jika tetap':'Minimal 4 karakter'}"></div>
+    <div><label>Hak Akses / Peran</label><select id="u-role" ${isMe?'disabled':''}>
+      <option value="inspector"${!u||u.role==='inspector'?' selected':''}>Akun Biasa (Hanya Inspeksi &amp; Kirim Hasil)</option>
+      <option value="master"${u&&u.role==='master'?' selected':''}>Akun Master (All Access)</option>
+    </select></div>
+    <div><label>Nama Lengkap <span class="req">*</span></label><input id="u-name" value="${esc(u?u.name:'')}" placeholder="Nama teknisi / pengawas"></div>
+    <div><label>NIK / NIP</label><input id="u-nik" value="${esc(u?u.nik:'')}" placeholder="Opsional"></div>
+    <div><label>Jabatan</label><input id="u-job" value="${esc(u?u.job:'Electrical Technician')}" placeholder="Electrical Technician"></div>
+    <div><label>Departemen</label><input id="u-dept" value="${esc(u?u.dept:'Fix Plant Maintenance')}" placeholder="Fix Plant Maintenance"></div>
+    <div><label>Shift Default</label><select id="u-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${(u&&u.shift===s)||(!u&&s==='Shift 1')?' selected':''}>${s}</option>`).join('')}</select></div>
+  </div>
+  <button class="btn" style="margin-top:16px" data-a="saveuser">${isEdit?'Simpan Perubahan':'Buat Akun'}</button>
+  <button class="btn out" style="margin-top:8px" data-a="manageusers">Kembali</button>`);
+}
+
+function openChangePass(){
+  const u=curUser();if(!u)return;
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Ubah Password Akun</h2>
+  <div class="sub" style="margin-bottom:10px">Akun aktif: <b>@${esc(u.username)}</b></div>
+  <label>Password Saat Ini <span class="req">*</span></label><input id="cp-old" type="password" placeholder="Masukkan password lama">
+  <label>Password Baru <span class="req">*</span></label><input id="cp-new" type="password" placeholder="Minimal 4 karakter">
+  <label>Konfirmasi Password Baru <span class="req">*</span></label><input id="cp-new2" type="password" placeholder="Ulangi password baru">
+  <button class="btn" style="margin-top:16px" data-a="savepass">Simpan Password Baru</button>
+  <button class="btn out" style="margin-top:8px" data-a="close">Batal</button>`);
+}
+
 function openAppSettings(){
+  if(!isMaster()){toast('Akses khusus akun Master');return}
   const th=D.meta.theme||'auto';
   sheet(`<h2 style="font-size:18px;margin-bottom:10px">App Settings &amp; Data</h2>
   <div class="card">
@@ -2093,14 +2384,15 @@ function openAppSettings(){
 function openPrivacySheet(){
   sheet(`<h2 style="font-size:18px;margin-bottom:6px">Privacy Policy &amp; Info Aplikasi</h2>
   <div class="card">
-    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.2)</b>
-    <div class="sub" style="margin-top:6px">Aplikasi Inspeksi Preventif untuk operasional <b>PT Mitrabara Adiperdana Tbk</b>.</div>
-    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal &amp; Offline:</b> Seluruh data inspeksi, foto temuan, tanda tangan, dan profil disimpan secara lokal di perangkat pengguna (<code>localStorage</code>) dan tidak dikirim ke server eksternal.<br>• <b>Ekspor Dokumen:</b> File <code>.xlsx</code> disimpan ke folder <code>Documents/MA_Inspect/</code> dan hanya dibagikan atas persetujuan pengguna.</div>
+    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.3)</b>
+    <div class="sub" style="margin-top:6px">Aplikasi Inspeksi Preventif dengan sistem login multi-peran (<b>Master</b> &amp; <b>Akun Biasa</b>) untuk operasional <b>PT Mitrabara Adiperdana Tbk</b>.</div>
+    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal &amp; Offline:</b> Seluruh data inspeksi, foto temuan, tanda tangan, profil, dan kredensial akun (ter-hash) disimpan secara lokal di perangkat pengguna (<code>localStorage</code>) dan tidak dikirim ke server eksternal.<br>• <b>Ekspor Dokumen:</b> File <code>.xlsx</code> disimpan ke folder <code>Documents/MA_Inspect/</code> dan hanya dibagikan atas persetujuan pengguna.</div>
   </div>
   <button class="btn out" data-a="close">Tutup</button>`);
 }
 
 function openSearchSheet(){
+  if(!isMaster()){toast('Akses khusus akun Master');return}
   sheet(`<h2 style="font-size:18px;margin-bottom:8px">Cari Unit &amp; Riwayat</h2>
   <input id="gsearch" placeholder="Ketik nama panel, motor, lokasi, atau inspector..." autofocus>
   <div id="gsearch-res" style="margin-top:12px"></div>
@@ -2117,7 +2409,7 @@ function renderGlobalSearch(q){
     +(hMatch.length?`<div class="code" style="margin:12px 0 6px">RIWAYAT TERBARU (${hMatch.length})</div>`+hMatch.map(i=>`<div class="subcard row" style="margin-top:6px;cursor:pointer" data-a="openhist" data-id="${i.id}"><div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} • ${fdt(i.dt)}</div></div><span class="badge ${i.st==='baik'?'b-ok':'b-ng'}">${i.st==='baik'?'Baik':'Temuan'}</span></div>`).join(''):'');
 }
 
-function copyWA(i){
+function waText(i){
   const lines=[
     `*LAPORAN INSPEKSI PREVENTIF*`,
     `Form: ${i.ftitle}`,
@@ -2132,9 +2424,24 @@ function copyWA(i){
   }
   if(i.done)lines.push('',`*Penyelesaian:* ${i.doneNote||'Selesai'} (oleh ${i.doneBy||'-'})`);
   if(i.data.Catatan_Temuan)lines.push('',`*Catatan:* ${i.data.Catatan_Temuan}`);
-  const txt=lines.join('\n');
+  return lines.join('\n');
+}
+
+function copyWA(i){
+  const txt=waText(i);
   if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('Ringkasan WhatsApp disalin')).catch(()=>prompt('Salin teks ini:',txt));
   else prompt('Salin teks ini:',txt);
+}
+
+async function sendWA(i){
+  const txt=waText(i);
+  const cap=window.Capacitor;
+  if(cap&&cap.isNativePlatform&&cap.isNativePlatform()&&cap.Plugins&&cap.Plugins.Share){
+    try{await cap.Plugins.Share.share({title:'Laporan Inspeksi '+i.loc,text:txt,dialogTitle:'Kirim Hasil Inspeksi'});return}catch(e){}
+  }
+  const url='https://wa.me/?text='+encodeURIComponent(txt);
+  const w=window.open(url,'_blank','noopener');
+  if(!w)copyWA(i);
 }
 
 function blobToBase64(blob){
@@ -2199,9 +2506,53 @@ function seedDemoData(){
   save();render();toast('6 data contoh ditambahkan');
 }
 
+function renderLogin(){
+  document.body.classList.add('auth-locked');
+  const el=$('login-screen');
+  if(!el)return;
+  el.innerHTML=`
+  <div class="login-wrap">
+    <div class="login-hero">
+      <div class="login-logo"><img src="${LOGO_MA_SRC}" alt="PT Mitrabara Adiperdana Tbk"></div>
+      <h1>MA INSPECT</h1>
+      <p>PT MITRABARA ADIPERDANA TBK</p>
+    </div>
+    <form class="login-card" id="login-form" autocomplete="on">
+      <h2 style="font-size:18px;font-weight:800">Masuk ke Aplikasi</h2>
+      <div class="sub" style="margin-top:2px;margin-bottom:14px">Gunakan akun Master (All Access) atau Akun Biasa (Inspeksi &amp; Kirim)</div>
+      <label for="lg-user">Username atau NIK / NIP</label>
+      <input id="lg-user" name="username" placeholder="Contoh: master atau inspector" autocomplete="username" autocapitalize="none" required>
+      <label for="lg-pass">Password</label>
+      <div class="pass-wrap">
+        <input id="lg-pass" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+        <button type="button" class="pass-eye" data-a="togglepass" aria-label="Tampilkan Password">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="lg-err" class="login-err"></div>
+      <button type="submit" class="btn" style="margin-top:16px;padding:13px">Masuk Aplikasi</button>
+      <div class="role-info">
+        <div class="role-box">
+          <b style="color:var(--pr)">Akun Master</b>
+          <span>All access: Dashboard, Unit, Analitik, Riwayat, Kelola Akun &amp; Backup</span>
+        </div>
+        <div class="role-box">
+          <b style="color:var(--ok)">Akun Biasa</b>
+          <span>Khusus melakukan inspeksi &amp; kirim hasil inspeksi (.xlsx / WA)</span>
+        </div>
+      </div>
+    </form>
+  </div>`;
+}
+
 function renderChrome(){
-  const openCnt=D.insp.filter(i=>i.st==='tindak'&&!i.done).length;
-  const curNav=NAV.find(n=>n[0]===S.tab)||NAV[0];
+  const u=curUser();
+  if(!u)return;
+  const master=u.role==='master';
+  const navList=master?NAV:NAV_INSPECTOR;
+  const openCnt=master?D.insp.filter(i=>i.st==='tindak'&&!i.done).length:myRecords().length;
+  const curNav=navList.find(n=>n[0]===S.tab)||navList[0];
+  const dispName=u.name||D.meta.by||u.username;
 
   $('sidebar').innerHTML=`
     <div class="brand">
@@ -2211,18 +2562,23 @@ function renderChrome(){
       <div class="brand-t"><b>MA Inspect</b><span>PT Mitrabara Adiperdana Tbk</span></div>
     </div>
     <div class="s-user" data-a="tab" data-id="profile">
-      <div class="avatar">${initials(D.meta.by)}</div>
-      <div class="s-user-info"><b>${esc(D.meta.by||'Atur Profil')}</b><span>${esc(D.meta.nik||'Klik untuk isi NIK/NIP')}</span></div>
+      <div class="avatar">${initials(dispName)}</div>
+      <div class="s-user-info">
+        <b>${esc(dispName)}</b>
+        <span>${master?'Master • All Access':'Akun Biasa • Inspeksi'}</span>
+      </div>
     </div>
     <div class="s-nav">
-      ${NAV.map(n=>`<button class="s-btn${S.tab===n[0]?' on':''}" data-a="tab" data-id="${n[0]}">
+      ${navList.map(n=>`<button class="s-btn${S.tab===n[0]?' on':''}" data-a="tab" data-id="${n[0]}">
         <svg viewBox="0 0 24 24">${n[2]}</svg><span>${n[1]}</span>
         ${n[0]==='hist'&&openCnt?`<span class="s-cnt">${openCnt}</span>`:''}
+        ${n[0]==='myship'&&openCnt?`<span class="s-cnt" style="background:var(--ok)">${openCnt}</span>`:''}
       </button>`).join('')}
     </div>
     <div class="s-foot">
       ${S.installPrompt?`<button class="btn sm" data-a="install">Install Aplikasi</button>`:''}
-      <button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>
+      ${master?`<button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>`:''}
+      <button class="btn dg sm" data-a="logout">Keluar (${esc(u.username)})</button>
     </div>`;
 
   $('topbar').innerHTML=`
@@ -2231,43 +2587,62 @@ function renderChrome(){
         <img src="${LOGO_MA_SRC}" alt="MA">
         <span>MITRABARA<br>ADIPERDANA</span>
       </div>
-      <div class="tb-title${S.tab==='home'?' hide-mob':''}">${S.tab==='profile'?'My Hub':curNav[1]}</div>
+      <div class="tb-title${(master&&S.tab==='home')?' hide-mob':''}">${master&&S.tab==='profile'?'My Hub':curNav[1]}</div>
     </div>
     <div class="tb-right">
       ${S.installPrompt?`<button class="icon-btn" data-a="install" title="Install App">Install</button>`:''}
-      <button class="icon-btn" data-a="tab" data-id="hist" title="Tasks &amp; Temuan">
-        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-        ${openCnt?`<span class="bell-cnt">${openCnt}</span>`:''}
-      </button>
-      <button class="icon-btn" data-a="searchsheet" title="Cari Unit &amp; Riwayat">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-      </button>
+      ${master?`
+        <button class="icon-btn" data-a="tab" data-id="hist" title="Tasks &amp; Temuan">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          ${openCnt?`<span class="bell-cnt">${openCnt}</span>`:''}
+        </button>
+        <button class="icon-btn" data-a="searchsheet" title="Cari Unit &amp; Riwayat">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>`:`
+        <span class="role-pill role-op" style="margin-right:2px">Inspeksi</span>
+        <button class="icon-btn" data-a="logout" title="Keluar / Ganti Akun" style="color:var(--ng)">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar</span>
+        </button>`}
     </div>`;
 
-  const mobTabs=[
+  const mobTabs=master?[
     ['home','Dashboard',NAV[0][2]],
     ['hist','Tasks',NAV[3][2]],
     ['form','','<path d="M12 5v14M5 12h14"/>',true],
     ['apps','Apps',NAV[2][2]],
     ['profile','My Hub',NAV[5][2]]
+  ]:[
+    ['myship','Kiriman',NAV[3][2]],
+    ['form','','<path d="M12 5v14M5 12h14"/>',true],
+    ['profile','Akun',NAV[5][2]]
   ];
-  const activeTab=(S.tab==='units'||S.tab==='analytics')?'apps':S.tab;
+  const activeTab=(master&&(S.tab==='units'||S.tab==='analytics'))?'apps':S.tab;
   $('bnav').innerHTML=`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#a3161d"/></svg>`
     +mobTabs.map(t=>`
     <button class="${activeTab===t[0]?'on':''}${t[3]?' fab-btn':''}" data-a="tab" data-id="${t[0]}">
       ${t[3]?`<span class="fab-circle"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`:`<span class="b-ic-box"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`}
       ${t[1]?`<span>${t[1]}</span>`:''}
-      ${t[0]==='hist'&&openCnt?`<span class="b-badge">${openCnt}</span>`:''}
+      ${master&&t[0]==='hist'&&openCnt?`<span class="b-badge">${openCnt}</span>`:''}
+      ${!master&&t[0]==='myship'&&openCnt?`<span class="b-badge" style="background:var(--ok)">${openCnt}</span>`:''}
     </button>`).join('');
 }
 
 function render(){
+  const u=curUser();
+  if(!u){renderLogin();return}
+  document.body.classList.remove('auth-locked');
+  const lg=$('login-screen');if(lg)lg.innerHTML='';
+  const master=u.role==='master';
+  const allowedTabs=master?['home','apps','units','form','hist','analytics','profile']:['form','myship','profile'];
+  if(!allowedTabs.includes(S.tab))S.tab=master?'home':'form';
   renderChrome();
   const el=$('app');
   el.classList.remove('anim-in');
   void el.offsetWidth;
   el.classList.add('anim-in');
-  el.innerHTML={home,apps,units,form,hist,analytics,profile}[S.tab]();
+  const views={home,apps,units,form,hist,analytics,myship,profile};
+  el.innerHTML=(views[S.tab]||form)();
   if(S.tab==='form')initSigPad();
 }
 
@@ -2276,18 +2651,98 @@ function twice(t,txt){
   return true;
 }
 
+const MASTER_ONLY=new Set(['slide','appssub','openapps','openanalytics','editprof','appsettings','searchsheet','ucat','hst','openhist','inspectunit','resolve','resok','del','xlsxform','xlsxfilt','xlsxall','printtbl','saveprofile','backup','seeddemo','clearall','manageusers','adduser','edituser','saveuser','toggleuser','deluser']);
+
+document.addEventListener('submit',e=>{
+  if(e.target&&e.target.id==='login-form'){
+    e.preventDefault();
+    const res=loginWith($('lg-user').value,$('lg-pass').value);
+    if(!res.ok){
+      const err=$('lg-err');
+      if(err){err.textContent=res.msg;err.classList.add('on')}
+      toast(res.msg);
+      return;
+    }
+    render();
+    window.scrollTo(0,0);
+    toast(`Selamat datang, ${res.user.name||res.user.username}`);
+  }
+});
+
 document.addEventListener('click',async e=>{
   if(e.target.id==='sheet'){sheet();return}
   const t=e.target.closest('[data-a]');
   if(!t)return;
   const a=t.dataset.a,id=t.dataset.id;
-  if(a==='tab'){S.tab=id;S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
+  if(a==='togglepass'){
+    const inp=$('lg-pass');
+    if(inp)inp.type=inp.type==='password'?'text':'password';
+    return;
+  }
+  const u=curUser();
+  if(!u){toast('Silakan login terlebih dahulu');return}
+  if(MASTER_ONLY.has(a)&&u.role!=='master'){toast('Akses khusus akun Master');return}
+
+  if(a==='logout'){logout()}
+  else if(a==='againform'){sheet();S.tab='form';S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
+  else if(a==='tab'){S.tab=id;S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
   else if(a==='slide'){S.slide=parseInt(t.dataset.v,10)||0;render()}
   else if(a==='appssub'){S.appsSub=t.dataset.v;S.tab='apps';render()}
   else if(a==='openapps'){S.appsSub=t.dataset.sub||'forms';S.tab='apps';render();window.scrollTo(0,0)}
   else if(a==='openanalytics'){S.tab='apps';S.appsSub='analytics';render();window.scrollTo(0,0)}
   else if(a==='editprof'){openEditProfile()}
   else if(a==='vidcard'){openVirtualId()}
+  else if(a==='changepass'){openChangePass()}
+  else if(a==='manageusers'){openManageUsers()}
+  else if(a==='adduser'){openUserForm()}
+  else if(a==='edituser'){openUserForm(id)}
+  else if(a==='saveuser'){
+    const uidEdit=$('u-id').value.trim();
+    const uname=$('u-uname').value.trim().toLowerCase().replace(/\s+/g,'');
+    const pass=$('u-pass').value;
+    const role=$('u-role').value==='master'?'master':'inspector';
+    const name=$('u-name').value.trim();
+    const nik=$('u-nik').value.trim();
+    const job=$('u-job').value.trim()||'Electrical Technician';
+    const dept=$('u-dept').value.trim()||'Fix Plant Maintenance';
+    const shift=$('u-shift').value||'Shift 1';
+    if(!uname||!name){toast('Username dan Nama wajib diisi');return}
+    if(!/^[a-z0-9_.-]{3,24}$/.test(uname)){toast('Username 3-24 huruf/angka tanpa spasi');return}
+    if(uidEdit){
+      const target=D.users.find(x=>x.id===uidEdit);
+      if(!target)return;
+      if(pass&&pass.length<4){toast('Password minimal 4 karakter');return}
+      target.name=name;target.nik=nik;target.job=job;target.dept=dept;target.shift=shift;
+      if(target.id!==u.id)target.role=role;
+      if(pass)target.passHash=hashPass(target.username,pass);
+      if(target.id===u.id)syncUserMeta(target);
+      save();openManageUsers();renderChrome();toast('Akun diperbarui');
+    }else{
+      if(pass.length<4){toast('Password minimal 4 karakter');return}
+      if(D.users.some(x=>x.username.toLowerCase()===uname)){toast('Username sudah digunakan');return}
+      D.users.push({id:'u_'+uid(),username:uname,name,nik,role,job,dept,shift,active:true,passHash:hashPass(uname,pass)});
+      save();openManageUsers();toast('Akun baru dibuat: @'+uname);
+    }
+  }
+  else if(a==='toggleuser'){
+    const target=D.users.find(x=>x.id===id);
+    if(!target||target.id===u.id)return;
+    target.active=target.active===false?true:false;
+    save();openManageUsers();toast(target.active?'Akun diaktifkan':'Akun dinonaktifkan');
+  }
+  else if(a==='deluser'){
+    const target=D.users.find(x=>x.id===id);
+    if(!target||target.id===u.id)return;
+    if(twice(t,'Konfirmasi Hapus?')){D.users=D.users.filter(x=>x.id!==id);save();openManageUsers();toast('Akun dihapus')}
+  }
+  else if(a==='savepass'){
+    const oldP=$('cp-old').value,newP=$('cp-new').value,newP2=$('cp-new2').value;
+    if(!verifyPass(u,oldP)){toast('Password saat ini salah');return}
+    if(newP.length<4){toast('Password baru minimal 4 karakter');return}
+    if(newP!==newP2){toast('Konfirmasi password tidak cocok');return}
+    u.passHash=hashPass(u.username,newP);
+    save();sheet();toast('Password berhasil diubah');
+  }
   else if(a==='appsettings'){openAppSettings()}
   else if(a==='privacy'){openPrivacySheet()}
   else if(a==='searchsheet'){openSearchSheet()}
@@ -2332,7 +2787,7 @@ document.addEventListener('click',async e=>{
   else if(a==='copylast'){
     const f=FMAP[S.fid],dr=getDraft(S.fid);
     const curLoc=f.locField?dr.data[f.locField]:f.locStatic;
-    const prev=D.insp.find(i=>i.fid===f.id&&(f.locField?i.loc===curLoc:true));
+    const prev=myRecords().find(i=>i.fid===f.id&&(f.locField?i.loc===curLoc:true));
     if(prev){
       f.flat.forEach(x=>{
         if(x.t!=='datetime'&&x.id!=='INSPECTOR'&&x.id!=='Inspector'&&x.id!=='NIK_NIP'&&x.id!==f.locField){
@@ -2366,13 +2821,14 @@ document.addEventListener('click',async e=>{
     }
   }
   else if(a==='del'){if(twice(t,'Konfirmasi Hapus?')){D.insp=D.insp.filter(x=>x.id!==id);save();render();toast('Riwayat dihapus')}}
-  else if(a==='wa'){const i=D.insp.find(x=>x.id===id);if(i)copyWA(i)}
-  else if(a==='xlsx1'){const i=D.insp.find(x=>x.id===id);if(i)exportFormXlsx(i.fid,[i])}
+  else if(a==='wa'){const i=myRecords().find(x=>x.id===id);if(i)copyWA(i)}
+  else if(a==='waopen'){const i=myRecords().find(x=>x.id===id);if(i)sendWA(i)}
+  else if(a==='xlsx1'){const i=myRecords().find(x=>x.id===id);if(i)exportFormXlsx(i.fid,[i])}
   else if(a==='xlsxform'){exportFormXlsx(id)}
   else if(a==='xlsxfilt'){exportFormXlsx(id,filteredHist().filter(x=>x.fid===id).sort((a,b)=>a.t-b.t))}
   else if(a==='xlsxall'){exportAllXlsx(S.tab==='hist'?filteredHist():D.insp)}
   else if(a==='printtbl'){printTableReport(id,filteredHist().filter(x=>x.fid===id).sort((a,b)=>a.t-b.t))}
-  else if(a==='printtbl1'){const i=D.insp.find(x=>x.id===id);if(i)printTableReport(i.fid,[i])}
+  else if(a==='printtbl1'){const i=myRecords().find(x=>x.id===id);if(i)printTableReport(i.fid,[i])}
   else if(a==='close'){sheet()}
   else if(a==='theme'){D.meta.theme=t.dataset.v;save();applyTheme();openAppSettings();renderChrome()}
   else if(a==='cycletheme'){
@@ -2386,6 +2842,7 @@ document.addEventListener('click',async e=>{
     D.meta.shift=$('p-shift').value;
     D.meta.sup=$('p-sup').value.trim()||'Kriswantoro';
     D.meta.eng=$('p-eng').value.trim()||'';
+    u.name=D.meta.by||u.name;u.nik=D.meta.nik;u.job=D.meta.role;u.dept=D.meta.dept;u.shift=D.meta.shift;
     save();sheet();render();toast('Profil disimpan');
   }
   else if(a==='backup'){
@@ -2456,11 +2913,15 @@ document.addEventListener('change',async e=>{
     t.value='';
   }
   else if(t.id==='restore-file'&&t.files[0]){
+    if(!isMaster()){toast('Akses khusus akun Master');t.value='';return}
     try{
       const parsed=JSON.parse(await t.files[0].text());
       if(!Array.isArray(parsed.insp))throw new Error('Invalid');
+      const curSess=D.session;
       D={...defaultState(),...parsed,meta:{...defaultState().meta,...(parsed.meta||{})}};
       D.insp=D.insp.map(migrateRecord);
+      D.session=curSess;
+      ensureAuthState(D);
       save();applyTheme();render();toast(`Berhasil memulihkan ${D.insp.length} riwayat`);
     }catch(err){toast('File backup tidak valid')}
     t.value='';
