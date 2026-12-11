@@ -156,23 +156,25 @@ button:active{transform:scale(.97)}
   }
   .bnav-arch{position:absolute;left:50%;top:-19px;transform:translateX(-50%);width:126px;height:20px;pointer-events:none}
   .bnav button{
-    flex:1;border:0;background:none;color:rgba(255,255,255,.76);font:600 11px inherit;
-    padding:3px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;z-index:1;
+    flex:1;min-width:0;border:0;background:none;color:rgba(255,255,255,.78);font:600 10.5px/1.15 inherit;
+    padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;position:relative;z-index:1;height:48px;
   }
+  .bnav button>span:not(.fab-circle):not(.b-ic-box):not(.b-badge){max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bnav button.on{color:#fff}
   .bnav button.on .b-ic-box{background:rgba(255,255,255,.16);border-radius:10px}
-  .b-ic-box{width:34px;height:28px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .b-ic-box{width:36px;height:28px;display:flex;align-items:center;justify-content:center;transition:background .15s}
   .bnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .bnav .fab-btn{padding-bottom:4px}
   .bnav .fab-circle{
-    width:50px;height:50px;border-radius:99px;margin-top:-28px;
+    width:48px;height:48px;border-radius:99px;margin-top:-26px;flex:0 0 48px;
     background:radial-gradient(circle at 35% 30%,#d4232b,#5c0d11);
-    border:1.5px solid rgba(255,255,255,.85);color:#fff;
+    border:2px solid rgba(255,255,255,.9);color:#fff;
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 6px 18px rgba(0,0,0,.42);
   }
-  .bnav .fab-circle svg{width:24px;height:24px;stroke-width:2.1}
-  .bnav .b-badge{position:absolute;top:-1px;right:calc(50% - 17px);background:#d4232b;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:700;border:1.5px solid #fff}
+  .bnav .fab-btn.on .fab-circle{border-color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .bnav .fab-circle svg{width:22px;height:22px;stroke-width:2.2}
+  .bnav .b-badge{position:absolute;top:-2px;right:calc(50% - 17px);background:#d4232b;color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:700;border:1.5px solid #fff}
 }
 
 /* Darwinbox Dashboard Banner + Floating Check-in Card */
@@ -219,16 +221,17 @@ button:active{transform:scale(.97)}
                    repeating-linear-gradient(45deg,rgba(130,14,20,.45) 0,rgba(130,14,20,.45) 4px,transparent 4px,transparent 14px);
 }
 .hub-av{
-  width:88px;height:88px;border-radius:99px;margin:-44px auto 10px;position:relative;z-index:2;
-  background:linear-gradient(135deg,#d4d4d8,#9ca3af);border:4px solid var(--card);
-  box-shadow:0 6px 18px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;
+  width:88px;height:88px;border-radius:99px;margin:-44px auto 12px;position:relative;z-index:2;
+  background:linear-gradient(135deg,#a3161d,#d4232b);border:4px solid var(--card);
+  box-shadow:0 6px 18px rgba(163,22,29,.22);display:flex;align-items:center;justify-content:center;
   font:800 28px/1 inherit;color:#fff;
 }
-.hub-body{padding:0 18px 18px}
-.hub-body h2{font-size:19px;font-weight:700;margin-bottom:4px}
-.hub-nik{font-size:13.5px;color:var(--mu);font-weight:500}
+.hub-body{padding:0 20px 20px}
+.hub-body h2{font-size:19px;font-weight:700;margin-bottom:4px;letter-spacing:-.2px}
+.hub-nik{font-size:13px;color:var(--mu);font-weight:600}
 .hub-dept{font-size:13px;color:var(--tx2);margin-top:4px}
-.hub-shift{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu);margin:10px 0 14px;background:var(--bg);padding:4px 12px;border-radius:99px}
+.hub-shift{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:var(--tx2);margin:12px 0 14px;background:var(--bg);border:1px solid var(--bd);padding:5px 14px;border-radius:99px}
+.hub-shift svg{width:14px;height:14px;stroke:var(--pr);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hub-menu{background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;box-shadow:var(--sh);margin-bottom:14px}
 .hub-item{
   width:100%;border:0;background:transparent;color:var(--tx);padding:15px 16px;
@@ -242,23 +245,27 @@ button:active{transform:scale(.97)}
 
 .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 @media (max-width:760px){.kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
-.kpi{background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:13px 15px;box-shadow:var(--sh)}
-.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:12px;font-weight:600;margin-bottom:6px}
-.kpi-ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px}
-.kpi b{display:block;font-size:23px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
-.kpi-sub{font-size:11.5px;color:var(--mu);margin-top:4px}
+.kpi{
+  background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;box-shadow:var(--sh);
+  display:flex;flex-direction:column;justify-content:space-between;min-height:102px;
+}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:12px;font-weight:600;margin-bottom:6px;gap:6px}
+.kpi-ic{width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px}
+.kpi-ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.kpi b{display:block;font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
+.kpi-sub{font-size:11.5px;color:var(--mu);margin-top:5px}
 
 .dash-cols{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
 @media (max-width:960px){.dash-cols{grid-template-columns:1fr}}
 
-.sec-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;gap:10px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0 10px;gap:10px}
 .sec-head h2{font-size:15.5px;font-weight:700;letter-spacing:-.2px}
 .sec-link{border:0;background:none;color:var(--pr);font:600 13px inherit;cursor:pointer}
 
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:var(--sh)}
-.subcard{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.subcard{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-top:10px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.code{font-size:11.5px;color:var(--mu);font-weight:600;letter-spacing:.2px}
+.code{font-size:11.5px;color:var(--mu);font-weight:600;letter-spacing:.25px}
 .sub{color:var(--mu);font-size:12.5px}
 .hint{color:var(--mu);font-size:12px;margin-top:3px;line-height:1.35}
 .req{color:var(--ng);margin-left:2px}
@@ -270,7 +277,7 @@ h3.grp-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-sp
 .b-ng{background:var(--ngs);color:var(--ng)}
 .b-mu{background:var(--prs);color:var(--pr)}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:var(--pr);color:#fff;font:600 14px inherit;padding:12px 16px;border-radius:11px;cursor:pointer;transition:opacity .12s,transform .08s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:var(--pr);color:#fff;font:600 14px inherit;padding:11px 16px;border-radius:11px;cursor:pointer;transition:opacity .12s,transform .08s}
 .btn:hover{opacity:.93}
 .btn.dark{background:#18181b;color:#fff}
 :root[data-theme="dark"] .btn.dark{background:#f4f4f5;color:#18181b}
@@ -280,8 +287,10 @@ h3.grp-title{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-sp
 .btn.dg{background:var(--ngs);color:var(--ng)}
 .btn.out{background:transparent;border:1px solid var(--bd);color:var(--tx)}
 .btn.sm{padding:8px 12px;font-size:12.5px;width:auto}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.btn-row .btn{flex:1;min-width:110px}
+.btn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.btn-row .btn{width:100%;min-height:38px;text-align:center}
+.btn-row.tri{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row.tri .btn{flex:1 1 0;min-width:86px;width:auto}
 
 input,select,textarea{
   display:block;width:100%;font:14.5px inherit;padding:10px 12px;border:1px solid var(--bd);
@@ -304,11 +313,11 @@ label,.lbl{display:block;font-size:13px;font-weight:600;margin-top:12px;color:va
 .pill{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:99px;padding:7px 13px;font:600 12.5px inherit;cursor:pointer;white-space:nowrap;transition:all .12s}
 .pill.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 
-.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media (max-width:720px){.qgrid{grid-template-columns:repeat(2,1fr);gap:8px}}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch}
+@media (max-width:720px){.qgrid{grid-template-columns:repeat(2,1fr);gap:10px}}
 .qcard{
-  background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:13px;cursor:pointer;
-  text-align:left;box-shadow:var(--sh);transition:transform .1s,border-color .12s;display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+  background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:14px;cursor:pointer;min-height:96px;
+  text-align:left;box-shadow:var(--sh);transition:transform .1s,border-color .12s;display:flex;flex-direction:column;justify-content:space-between;gap:8px;
 }
 .qcard:hover{border-color:var(--pr);transform:translateY(-1px)}
 .qcard-ic{padding:4px 8px;border-radius:8px;background:var(--prs);color:var(--pr);display:inline-flex;align-items:center;justify-content:center;font:700 10.5px inherit}
@@ -317,7 +326,8 @@ label,.lbl{display:block;font-size:13px;font-weight:600;margin-top:12px;color:va
 
 /* Form Grid & Collapsible Details */
 .f-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media (max-width:680px){.f-grid{grid-template-columns:1fr;gap:0}}
+@media (max-width:680px){.f-grid{grid-template-columns:1fr;gap:10px}}
+.f-grid>div>label:first-child{margin-top:0}
 .f-row{margin-top:12px}
 .f-row:first-child{margin-top:0}
 .f-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -439,9 +449,9 @@ body.auth-locked .shell,body.auth-locked .bnav{display:none!important}
   align-items:center;justify-content:center;
 }
 body.auth-locked #login-screen{display:flex}
-.login-wrap{width:100%;max-width:410px;animation:viewIn .35s var(--ease)}
+.login-wrap{width:100%;max-width:396px;animation:viewIn .35s var(--ease)}
 .login-hero{
-  border-radius:22px 22px 0 0;padding:26px 22px 44px;text-align:center;color:#fff;
+  border-radius:22px 22px 0 0;padding:28px 22px 48px;text-align:center;color:#fff;
   background:linear-gradient(135deg,#680f14 0%,#d4232b 62%,#a3161d 100%);
   position:relative;overflow:hidden;
 }
@@ -451,18 +461,21 @@ body.auth-locked #login-screen{display:flex}
 }
 .login-logo{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
-  background:#fff;border-radius:16px;padding:10px 18px;box-shadow:0 12px 26px rgba(0,0,0,.25);
+  background:#fff;border-radius:16px;padding:11px 20px;box-shadow:0 12px 26px rgba(0,0,0,.25);
 }
 .login-logo img{height:38px;width:auto;display:block;object-fit:contain}
-.login-hero h1{position:relative;margin-top:14px;font-size:18px;font-weight:800;letter-spacing:.3px}
-.login-hero p{position:relative;margin-top:2px;font-size:12px;opacity:.88}
+.login-hero h1{position:relative;margin-top:14px;font-size:16.5px;font-weight:800;letter-spacing:.4px}
+.login-hero p{position:relative;margin-top:3px;font-size:12px;opacity:.9}
 .login-card{
-  position:relative;z-index:2;margin:-24px 10px 0;background:var(--card);border:1px solid var(--bd);
-  border-radius:18px;padding:22px 18px 20px;box-shadow:var(--sh2);
+  position:relative;z-index:2;margin:-26px 12px 0;background:var(--card);border:1px solid var(--bd);
+  border-radius:18px;padding:24px 20px 22px;box-shadow:var(--sh2);
 }
+.login-head{text-align:center;margin-bottom:18px}
+.login-head h2{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.login-head p{font-size:12.5px;color:var(--mu);margin-top:3px}
 .login-err{
   display:none;margin-top:12px;padding:10px 12px;border-radius:10px;
-  background:var(--ngs);color:var(--ng);border:1px solid var(--prb);font-size:12.5px;font-weight:600;
+  background:var(--ngs);color:var(--ng);border:1px solid var(--prb);font-size:12.5px;font-weight:600;text-align:center;
 }
 .login-err.on{display:block}
 .pass-wrap{position:relative}
@@ -472,16 +485,9 @@ body.auth-locked #login-screen{display:flex}
   color:var(--mu);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
 .pass-eye:hover{color:var(--tx);background:var(--bg)}
-.role-info{
-  margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd);
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;
-}
-.role-box{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
-.role-box b{display:block;font-size:11.5px;margin-bottom:2px}
-.role-box span{color:var(--mu);line-height:1.3;display:block}
 .role-pill{
-  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;
-  font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;
+  font-size:10.5px;font-weight:700;letter-spacing:.35px;text-transform:uppercase;
 }
 .role-master{background:var(--prs);color:var(--pr);border:1px solid var(--prb)}
 .role-op{background:var(--oks);color:var(--ok)}
@@ -494,7 +500,7 @@ body.auth-locked #login-screen{display:flex}
     <img id="sp-ma" alt="PT Mitrabara Adiperdana Tbk">
   </div>
   <div class="sp-title">PT MITRABARA ADIPERDANA TBK</div>
-  <div class="sp-sub">Maintenance Inspection System</div>
+  <div class="sp-sub">Sistem Inspeksi Pemeliharaan Preventif</div>
   <div class="sp-bar"><div></div></div>
 </div>
 <div id="login-screen"></div>
@@ -920,18 +926,18 @@ FORMS.forEach(f=>{
 const CAT_LIST=FORMS.map(f=>f.cat);
 
 const NAV=[
-  ['home','Dashboard','<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],
-  ['form','Inspeksi Baru','<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>'],
-  ['apps','Apps & Unit','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],
-  ['hist','Tasks & Excel','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h6M8 17h4"/>'],
-  ['analytics','Analitik KPI','<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>'],
-  ['profile','My Hub','<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>']
+  ['home','Beranda','<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],
+  ['form','Inspeksi','<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>'],
+  ['apps','Modul & Unit','<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],
+  ['hist','Riwayat & Laporan','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h6M8 17h4"/>'],
+  ['analytics','Analitik','<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>'],
+  ['profile','Profil','<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>']
 ];
 
 const NAV_INSPECTOR=[
-  ['form','Inspeksi Baru',NAV[1][2]],
-  ['myship','Hasil Kiriman',NAV[3][2]],
-  ['profile','Akun Saya',NAV[5][2]]
+  ['form','Inspeksi',NAV[1][2]],
+  ['myship','Riwayat Kiriman',NAV[3][2]],
+  ['profile','Profil',NAV[5][2]]
 ];
 
 function hashPass(username,pass){
@@ -950,7 +956,7 @@ function defaultUsers(meta){
     {
       id:'u_master',username:'master',name:(meta&&meta.by)||'M. Husnu Shodeq',
       nik:(meta&&meta.nik)||'0262410026',role:'master',
-      job:'Master Administrator',dept:(meta&&meta.dept)||'Fix Plant Maintenance',
+      job:'Administrator Sistem',dept:(meta&&meta.dept)||'Fix Plant Maintenance',
       shift:(meta&&meta.shift)||'Shift 1',active:true,passHash:hashPass('master','master123')
     },
     {
@@ -1036,11 +1042,11 @@ function myRecords(){
 
 function loginWith(ident,pass){
   const q=String(ident||'').trim().toLowerCase();
-  if(!q||!pass)return {ok:false,msg:'Masukkan username/NIK dan password'};
+  if(!q||!pass)return {ok:false,msg:'Masukkan ID pengguna dan kata sandi'};
   const u=(D.users||[]).find(x=>x.username.toLowerCase()===q||(x.nik&&x.nik.toLowerCase()===q));
   if(!u)return {ok:false,msg:'Akun tidak ditemukan'};
-  if(u.active===false)return {ok:false,msg:'Akun dinonaktifkan oleh Master'};
-  if(!verifyPass(u,pass))return {ok:false,msg:'Password salah'};
+  if(u.active===false)return {ok:false,msg:'Akun sedang dinonaktifkan'};
+  if(!verifyPass(u,pass))return {ok:false,msg:'Kata sandi tidak sesuai'};
   D.session={userId:u.id,at:Date.now()};
   syncUserMeta(u);
   Object.keys(D.drafts||{}).forEach(fid=>{
@@ -1062,7 +1068,7 @@ function logout(){
   sheet();
   save();
   render();
-  toast('Anda telah keluar dari akun');
+  toast('Anda telah keluar dari sistem');
 }
 
 let S={tab:isMaster()?'home':'form',appsSub:'forms',slide:0,fid:FORMS[0].id,uq:'',ucat:'Semua',ust:'Semua',hq:'',hfid:'Semua',hst:'Semua',locQ:'',open:null,missing:[],installPrompt:null};
@@ -1668,9 +1674,9 @@ function donutSvg(uOk,uBad,uDue,uNever){
 // VIEWS
 // ==========================================
 function home(){
-  const st=calcStats(),nama=D.meta.by||'Inspector MA';
+  const st=calcStats(),nama=D.meta.by||'Inspector';
   const s2=S.slide===1;
-  const emptySvg=`<svg width="146" height="112" viewBox="0 0 160 120" fill="none" style="display:block;margin:4px auto 10px">
+  const emptySvg=`<svg width="136" height="104" viewBox="0 0 160 120" fill="none" style="display:block;margin:6px auto 10px">
     <rect x="24" y="14" width="66" height="44" rx="4" fill="#e5b9bd" opacity=".6"/>
     <rect x="98" y="24" width="12" height="12" rx="2" stroke="#d4a5a9" stroke-width="2"/>
     <rect x="116" y="18" width="10" height="10" rx="2" stroke="#d4a5a9" stroke-width="2"/>
@@ -1688,11 +1694,11 @@ function home(){
       <div class="db-banner-logos">
         <img src="${LOGO_MA_SRC}" alt="PT Mitrabara Adiperdana Tbk">
       </div>
-      <span class="db-banner-tag">${s2?'Rekap Bulan Ini':'PT MITRABARA ADIPERDANA TBK'}</span>
+      <span class="db-banner-tag">${s2?'IKHTISAR BULAN INI':'PT MITRABARA ADIPERDANA TBK'}</span>
     </div>
     <div>
-      <h2>${s2?`${st.pct}% Unit Sesuai Jadwal`:'PREVENTIVE MAINTENANCE'}</h2>
-      <p>${s2?`${st.bln} inspeksi tercatat • ${st.openIssues.length} temuan terbuka`:`${greeting()}, ${esc(nama)} • ${FORMS.length} Form Resmi Siap Offline`}</p>
+      <h2>${s2?`${st.pct}% Kepatuhan Jadwal`:'PEMELIHARAAN PREVENTIF'}</h2>
+      <p>${s2?`${st.bln} laporan tercatat • ${st.openIssues.length} temuan terbuka`:`${greeting()}, ${esc(nama)}`}</p>
       <div class="db-dots">
         <button class="db-dot${!s2?' on':''}" data-a="slide" data-v="0" aria-label="Slide 1"></button>
         <button class="db-dot${s2?' on':''}" data-a="slide" data-v="1" aria-label="Slide 2"></button>
@@ -1704,54 +1710,54 @@ function home(){
     <div class="ck-left">
       <div class="ck-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
       <div>
-        <b>Siap Inspeksi Lapangan!</b>
+        <b>Pelaksanaan Inspeksi</b>
         <span>${fd(Date.now())} • ${esc(D.meta.shift||'Shift 1')}</span>
       </div>
     </div>
-    <button class="btn-dark" data-a="tab" data-id="form">Inspeksi</button>
+    <button class="btn-dark" data-a="tab" data-id="form">Mulai Inspeksi</button>
   </div>
 
   <div class="card">
     <div class="row" style="margin-bottom:10px">
-      <b style="font-size:16px">Tasks Awaiting You (${st.openIssues.length})</b>
-      <button class="sec-link" data-a="tab" data-id="hist">View All</button>
+      <b style="font-size:15.5px">Tindak Lanjut Temuan (${st.openIssues.length})</b>
+      <button class="sec-link" data-a="tab" data-id="hist">Lihat Semua</button>
     </div>
     ${st.openIssues.length?st.openIssues.slice(0,4).map(i=>`<div class="subcard" style="margin-top:8px">
       <div class="row">
-        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">Inspector: ${esc(i.by)}</div></div>
+        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">Pemeriksa: ${esc(i.by)}</div></div>
         <span class="badge b-ng">${i.issues.length} temuan</span>
       </div>
       <div class="btn-row">
         <button class="btn sec sm" data-a="openhist" data-id="${i.id}">Detail</button>
         <button class="btn dark sm" data-a="resolve" data-id="${i.id}">Tindak Lanjuti</button>
       </div>
-    </div>`).join(''):`<div style="padding:10px 0 6px;text-align:center">${emptySvg}<div class="sub">Semua temuan sudah ditangani — belum ada tugas tertunda</div></div>`}
+    </div>`).join(''):`<div style="padding:12px 0 8px;text-align:center">${emptySvg}<div class="sub">Seluruh temuan telah ditindaklanjuti.</div></div>`}
   </div>
 
   <div class="kpi-grid">
-    <div class="kpi"><div class="kpi-top"><span>Total Unit</span><span class="kpi-ic" style="background:var(--prs);color:var(--pr)">⚡</span></div><b>${ALL_UNITS.length}</b><div class="kpi-sub">9 kategori terpisah</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Bulan Ini</span><span class="kpi-ic" style="background:var(--oks);color:var(--ok)">✓</span></div><b>${st.bln}</b><div class="kpi-sub">${D.insp.length} total laporan</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Temuan</span><span class="kpi-ic" style="background:var(--ngs);color:var(--ng)">!</span></div><b style="color:${st.openIssues.length?'var(--ng)':'inherit'}">${st.openIssues.length}</b><div class="kpi-sub">Perlu tindakan</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Kepatuhan</span><span class="kpi-ic" style="background:var(--was);color:var(--wa)">%</span></div><b>${st.pct}%</b><div class="kpi-sub">${st.uOk}/${ALL_UNITS.length} aman</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Total Unit</span><span class="kpi-ic" style="background:var(--prs);color:var(--pr)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span></div><b>${ALL_UNITS.length}</b><div class="kpi-sub">9 kategori inspeksi</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Bulan Ini</span><span class="kpi-ic" style="background:var(--oks);color:var(--ok)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></div><b>${st.bln}</b><div class="kpi-sub">${D.insp.length} total laporan</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Temuan Aktif</span><span class="kpi-ic" style="background:var(--ngs);color:var(--ng)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span></div><b style="color:${st.openIssues.length?'var(--ng)':'inherit'}">${st.openIssues.length}</b><div class="kpi-sub">Menunggu tindakan</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Kepatuhan</span><span class="kpi-ic" style="background:var(--was);color:var(--wa)"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span></div><b>${st.pct}%</b><div class="kpi-sub">${st.uOk}/${ALL_UNITS.length} unit sesuai</div></div>
   </div>
 
-  <div class="sec-head"><h2>Mulai Inspeksi Cepat</h2><button class="sec-link" data-a="openapps" data-sub="units">Daftar ${ALL_UNITS.length} Unit →</button></div>
+  <div class="sec-head"><h2>Formulir Inspeksi</h2><button class="sec-link" data-a="openapps" data-sub="units">Daftar ${ALL_UNITS.length} Unit →</button></div>
   <div class="qgrid">${FORMS.map(f=>{
     const cnt=f.locations?f.locations.length+' unit':'1 area';
     const hasDr=D.drafts[f.id]&&Object.keys(D.drafts[f.id].data||{}).length>3;
     return `<button class="qcard" data-a="startform" data-id="${f.id}">
-      <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draft</span>':''}</div>
-      <div><b>${esc(f.short)}</b><span>${cnt} • tiap ${f.iv} hr</span></div>
+      <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draf</span>':''}</div>
+      <div><b>${esc(f.short)}</b><span>${cnt} • Interval ${f.iv} hari</span></div>
     </button>`;
   }).join('')}</div>`;
 }
 
 function apps(){
   const sub=S.appsSub||'forms';
-  const navBar=`<div class="pills" style="margin-bottom:8px">
-    <button class="pill${sub==='forms'?' on':''}" data-a="appssub" data-v="forms">9 Form Inspeksi</button>
+  const navBar=`<div class="pills" style="margin-bottom:10px">
+    <button class="pill${sub==='forms'?' on':''}" data-a="appssub" data-v="forms">Formulir Inspeksi (${FORMS.length})</button>
     <button class="pill${sub==='units'?' on':''}" data-a="appssub" data-v="units">Daftar Unit (${ALL_UNITS.length})</button>
-    <button class="pill${sub==='analytics'?' on':''}" data-a="appssub" data-v="analytics">Analitik KPI</button>
+    <button class="pill${sub==='analytics'?' on':''}" data-a="appssub" data-v="analytics">Analitik Kinerja</button>
   </div>`;
   if(sub==='units')return navBar+units();
   if(sub==='analytics')return navBar+analytics();
@@ -1759,14 +1765,14 @@ function apps(){
     const cnt=f.locations?f.locations.length+' unit':'1 area';
     const hasDr=D.drafts[f.id]&&Object.keys(D.drafts[f.id].data||{}).length>3;
     return `<button class="qcard" data-a="startform" data-id="${f.id}">
-      <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draft</span>':''}</div>
-      <div><b>${esc(f.title)}</b><span>${cnt} • tiap ${f.iv} hr</span></div>
+      <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draf</span>':''}</div>
+      <div><b>${esc(f.title)}</b><span>${cnt} • Interval ${f.iv} hari</span></div>
     </button>`;
   }).join('')}</div>
   <div class="card" style="margin-top:14px">
     <div class="row">
-      <div><b>Export Laporan Excel (.xlsx)</b><div class="sub">Gabungan semua form format resmi perusahaan</div></div>
-      <button class="btn ok sm" data-a="xlsxall">Download .xlsx</button>
+      <div><b>Ekspor Laporan Excel (.xlsx)</b><div class="sub">Rekapitulasi seluruh formulir format resmi perusahaan</div></div>
+      <button class="btn ok sm" data-a="xlsxall">Unduh .xlsx</button>
     </div>
   </div>`;
 }
@@ -1920,30 +1926,30 @@ function form(){
     </div>
     <div class="pbar"><div id="pg-bar" style="width:${pg.pct}%"></div></div>
     ${hasYtta||hasPrev?`<div class="quick-bar">
-      ${hasYtta?`<button type="button" class="btn sec sm" data-a="allY">✓ Tandai Semua Checklist Y</button>`:''}
-      ${hasPrev?`<button type="button" class="btn out sm" data-a="copylast">↺ Muat Referensi Terakhir</button>`:''}
+      ${hasYtta?`<button type="button" class="btn sec sm" data-a="allY">Tandai Semua Sesuai (Y)</button>`:''}
+      ${hasPrev?`<button type="button" class="btn out sm" data-a="copylast">Muat Referensi Terakhir</button>`:''}
     </div>`:''}
   </div>
   ${renderNodes(f.fields,dr,0)}
   <h3 class="grp-title">Dokumentasi &amp; Tanda Tangan</h3>
   <div class="f-grid">
     <div class="card">
-      <div class="lbl">Foto Temuan / Kondisi Unit (Maks. 3)</div>
-      <div class="hint">Foto dikompresi otomatis agar hemat memori</div>
+      <div class="lbl">Foto Kondisi Unit (Maksimal 3)</div>
+      <div class="hint">Ukuran gambar dikompresi otomatis</div>
       <input type="file" id="foto" accept="image/*" capture="environment">
       <div class="thumbs" id="th">${(dr.foto||[]).map((src,idx)=>`<div class="thumb-wrap"><img src="${src}" data-a="zoom" data-src="${src}"><button type="button" class="thumb-del" data-a="delfoto" data-idx="${idx}">×</button></div>`).join('')}</div>
     </div>
     <div class="card">
-      <div class="row"><div class="lbl">Tanda Tangan Inspector</div><button type="button" class="btn out sm" data-a="clearsig">Hapus TTD</button></div>
-      <div class="hint">Tanda tangan di layar (opsional)</div>
+      <div class="row"><div class="lbl">Tanda Tangan Pemeriksa</div><button type="button" class="btn out sm" data-a="clearsig">Hapus</button></div>
+      <div class="hint">Bubuhkan tanda tangan pada kotak berikut (opsional)</div>
       <div class="sig-box"><canvas id="sig-pad"></canvas></div>
     </div>
   </div>
   <label class="chk-inline">
     <input type="checkbox" id="auto-excel" ${D.meta.autoExcel!==false?'checked':''}>
-    <span>Otomatis buat / kirim file Excel (.xlsx) setelah inspeksi dikirim</span>
+    <span>Unduh file Excel (.xlsx) secara otomatis setelah laporan dikirim</span>
   </label>
-  <button class="btn" style="padding:14px" data-a="submitform">Kirim &amp; Simpan Inspeksi</button>`;
+  <button class="btn" style="padding:14px" data-a="submitform">Kirim Laporan Inspeksi</button>`;
 }
 
 function initSigPad(){
@@ -2015,20 +2021,18 @@ function saveCurrentForm(){
   sheet(`
     <div style="text-align:center;padding:8px 0">
       <div style="width:54px;height:54px;border-radius:99px;background:var(--oks);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:10px">✓</div>
-      <h2 style="font-size:19px">Inspeksi Berhasil Dikirim!</h2>
+      <h2 style="font-size:19px">Laporan Inspeksi Terkirim</h2>
       <div class="sub" style="margin-top:4px">${esc(f.title)} • <b>${esc(loc)}</b></div>
-      <div class="sub" style="margin-top:2px">${issues.length?`${issues.length} temuan di luar standar ditandai merah di Excel`:'Semua parameter sesuai standar'}</div>
+      <div class="sub" style="margin-top:2px">${issues.length?`${issues.length} parameter di luar standar terdeteksi`:'Seluruh parameter memenuhi standar'}</div>
     </div>
-    <div class="btn-row" style="margin-top:14px">
-      <button class="btn ok" data-a="${master?'xlsxform':'xlsx1'}" data-id="${master?f.id:rec.id}">Kirim / Download Excel (.xlsx)</button>
-      <button class="btn sec" data-a="${master?'printtbl':'printtbl1'}" data-id="${master?f.id:rec.id}">Cetak Tabel / PDF</button>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn ok" data-a="${master?'xlsxform':'xlsx1'}" data-id="${master?f.id:rec.id}">Unduh Excel (.xlsx)</button>
+      <button class="btn sec" data-a="${master?'printtbl':'printtbl1'}" data-id="${master?f.id:rec.id}">Cetak / PDF</button>
+      <button class="btn" data-a="waopen" data-id="${rec.id}">Kirim WhatsApp</button>
+      <button class="btn out" data-a="wa" data-id="${rec.id}">Salin Ringkasan</button>
     </div>
-    <div class="btn-row">
-      <button class="btn" data-a="waopen" data-id="${rec.id}">Kirim Hasil via WhatsApp</button>
-      <button class="btn out" data-a="wa" data-id="${rec.id}">Salin Ringkasan WA</button>
-    </div>
-    <div class="btn-row">
-      <button class="btn sec" data-a="againform">Isi Inspeksi Lain</button>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn sec" data-a="againform">Inspeksi Baru</button>
       <button class="btn out" data-a="close">Tutup</button>
     </div>
   `);
@@ -2057,20 +2061,20 @@ function detailHtml(i){
     return head+`<div class="item row"><span style="flex:1">${esc(x.lbl)}</span><b style="text-align:right;color:${bad?'var(--ng)':'inherit'}">${esc(disp)}</b></div>`;
   }).join('');
 
-  return `<div class="sub" style="margin-top:10px">Inspector: <b>${esc(i.by)}</b> (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')} • ${fdt(i.dt)}${master&&i.uname?` • Akun: <b>@${esc(i.uname)}</b>`:''}</div>`
+  return `<div class="sub" style="margin-top:10px">Pemeriksa: <b>${esc(i.by)}</b> (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')} • ${fdt(i.dt)}</div>`
     +(i.issues&&i.issues.length?`<div class="subcard" style="border-color:var(--ng);margin-top:10px"><b style="color:var(--ng);font-size:12.5px">Temuan Di Luar Standar (${i.issues.length}):</b>${i.issues.map(is=>`<div class="sub" style="color:var(--tx);margin-top:3px">• ${esc(is.lbl)}: <b>${esc(is.val)}</b> (${esc(is.msg)})</div>`).join('')}</div>`:'')
-    +(i.done?`<div class="subcard" style="border-color:var(--ok);margin-top:10px"><b style="color:var(--ok);font-size:12.5px">Sudah Ditangani</b><div class="sub" style="color:var(--tx);margin-top:3px">Oleh: <b>${esc(i.doneBy||'-')}</b> (${i.doneAt?fdt(i.doneAt):'-'})<br>${esc(i.doneNote||'Selesai ditindaklanjuti')}</div></div>`:'')
+    +(i.done?`<div class="subcard" style="border-color:var(--ok);margin-top:10px"><b style="color:var(--ok);font-size:12.5px">Sudah Ditindaklanjuti</b><div class="sub" style="color:var(--tx);margin-top:3px">Oleh: <b>${esc(i.doneBy||'-')}</b> (${i.doneAt?fdt(i.doneAt):'-'})<br>${esc(i.doneNote||'Telah ditindaklanjuti')}</div></div>`:'')
     +rows
     +(i.foto&&i.foto.length?`<div class="thumbs">${i.foto.map(src=>`<div class="thumb-wrap"><img src="${src}" data-a="zoom" data-src="${src}"></div>`).join('')}</div>`:'')
-    +(i.sig?`<div style="margin-top:12px"><div class="code">TANDA TANGAN INSPECTOR</div><img src="${i.sig}" style="height:64px;background:#fff;border:1px solid var(--bd);border-radius:8px;margin-top:4px;padding:4px"></div>`:'')
+    +(i.sig?`<div style="margin-top:12px"><div class="code">TANDA TANGAN PEMERIKSA</div><img src="${i.sig}" style="height:64px;background:#fff;border:1px solid var(--bd);border-radius:8px;margin-top:4px;padding:4px"></div>`:'')
     +`<div class="btn-row" style="margin-top:14px">
       <button class="btn ok sm" data-a="xlsx1" data-id="${i.id}">Excel (.xlsx)</button>
       <button class="btn sec sm" data-a="printtbl1" data-id="${i.id}">Cetak / PDF</button>
-      <button class="btn sm" data-a="waopen" data-id="${i.id}">Kirim WA</button>
-      <button class="btn out sm" data-a="wa" data-id="${i.id}">Salin WA</button>
+      <button class="btn sm" data-a="waopen" data-id="${i.id}">Kirim WhatsApp</button>
+      <button class="btn out sm" data-a="wa" data-id="${i.id}">Salin Ringkasan</button>
     </div>`
-    +(master&&i.st==='tindak'&&!i.done?`<button class="btn" style="margin-top:10px" data-a="resolve" data-id="${i.id}">Tindak Lanjuti / Selesaikan</button>`:'')
-    +(master?`<button class="btn dg" style="margin-top:8px" data-a="del" data-id="${i.id}">Hapus Riwayat</button>`:'');
+    +(master&&i.st==='tindak'&&!i.done?`<button class="btn" style="margin-top:10px" data-a="resolve" data-id="${i.id}">Tindak Lanjuti Temuan</button>`:'')
+    +(master?`<button class="btn dg" style="margin-top:8px" data-a="del" data-id="${i.id}">Hapus Laporan</button>`:'');
 }
 
 function filteredHist(){
@@ -2087,15 +2091,15 @@ function filteredHist(){
 
 function histListHtml(){
   const list=filteredHist();
-  if(!list.length)return '<div class="card empty">Belum ada riwayat inspeksi yang cocok</div>';
+  if(!list.length)return '<div class="card empty">Tidak ada riwayat inspeksi yang sesuai.</div>';
   let previewHtml='';
   if(S.hfid!=='Semua'){
     const sorted=[...list].sort((a,b)=>a.t-b.t);
     previewHtml=`<div class="card">
       <div class="row" style="flex-wrap:wrap;gap:8px">
-        <div><b>Pratinjau Tabel Excel — ${esc(FMAP[S.hfid].title)}</b><div class="sub">${sorted.length} baris siap ekspor ke .xlsx / PDF Landscape</div></div>
+        <div><b>Pratinjau Tabel Excel — ${esc(FMAP[S.hfid].title)}</b><div class="sub">${sorted.length} entri siap diekspor ke .xlsx atau PDF</div></div>
         <div style="display:flex;gap:6px">
-          <button class="btn ok sm" data-a="xlsxfilt" data-id="${S.hfid}">Download .xlsx</button>
+          <button class="btn ok sm" data-a="xlsxfilt" data-id="${S.hfid}">Unduh .xlsx</button>
           <button class="btn sec sm" data-a="printtbl" data-id="${S.hfid}">Cetak / PDF</button>
         </div>
       </div>
@@ -2104,7 +2108,7 @@ function histListHtml(){
   }
   return previewHtml+list.map(i=>{
     const bc=i.st==='baik'?'b-ok':i.done?'b-mu':'b-ng';
-    const bt=i.st==='baik'?'Baik':i.done?'Sudah ditangani':'Perlu tindakan';
+    const bt=i.st==='baik'?'Baik':i.done?'Ditindaklanjuti':'Perlu Tindakan';
     return `<div class="card">
       <div class="row" style="cursor:pointer" data-a="open" data-id="${i.id}">
         <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')}</div></div>
@@ -2119,15 +2123,15 @@ function hist(){
   return `
   <div class="card" style="padding:14px">
     <div class="f-grid">
-      <input id="hq" style="margin-top:0" placeholder="Cari lokasi, inspector, catatan..." value="${esc(S.hq)}">
+      <input id="hq" style="margin-top:0" placeholder="Cari lokasi, pemeriksa, atau catatan..." value="${esc(S.hq)}">
       <select id="hfid" style="margin-top:0">
-        <option value="Semua">Semua Jenis Form (Multi-Sheet Excel)</option>
+        <option value="Semua">Semua Formulir Inspeksi</option>
         ${FORMS.map(f=>`<option value="${f.id}"${S.hfid===f.id?' selected':''}>${esc(f.title)}</option>`).join('')}
       </select>
     </div>
     <div class="row" style="margin-top:10px;flex-wrap:wrap">
-      <div class="pills" style="padding:0">${[['Semua','Semua'],['tindak','Perlu Tindakan'],['baik','Baik'],['done','Ditangani']].map(x=>`<button class="pill${S.hst===x[0]?' on':''}" data-a="hst" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-      ${D.insp.length?`<button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>`:''}
+      <div class="pills" style="padding:0">${[['Semua','Semua'],['tindak','Perlu Tindakan'],['baik','Baik'],['done','Ditindaklanjuti']].map(x=>`<button class="pill${S.hst===x[0]?' on':''}" data-a="hst" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+      ${D.insp.length?`<button class="btn ok sm" data-a="xlsxall">Ekspor Excel (.xlsx)</button>`:''}
     </div>
   </div>
   <div id="hlist">${histListHtml()}</div>`;
@@ -2146,17 +2150,17 @@ function analytics(){
   return `
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-top"><span>Kepatuhan Jadwal</span></div><b>${st.pct}%</b><div class="kpi-sub">${st.uOk} unit sesuai jadwal</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Total Laporan</span></div><b>${D.insp.length}</b><div class="kpi-sub">${st.bln} bulan ini</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Total Laporan</span></div><b>${D.insp.length}</b><div class="kpi-sub">${st.bln} laporan bulan ini</div></div>
     <div class="kpi"><div class="kpi-top"><span>Total Temuan</span></div><b>${totalIssues}</b><div class="kpi-sub">${st.openIssues.length} laporan terbuka</div></div>
-    <div class="kpi"><div class="kpi-top"><span>Temuan Selesai</span></div><b style="color:var(--ok)">${resolved}</b><div class="kpi-sub">Sudah ditindaklanjuti</div></div>
+    <div class="kpi"><div class="kpi-top"><span>Temuan Selesai</span></div><b style="color:var(--ok)">${resolved}</b><div class="kpi-sub">Telah ditindaklanjuti</div></div>
   </div>
   <div class="dash-cols">
     <div class="card">
       <div class="lbl" style="margin-bottom:10px">Tren Inspeksi 7 Hari Terakhir</div>
       ${barChart7Days()}
-      <div class="lbl" style="margin-top:20px;margin-bottom:8px">Kepatuhan per Kategori (9 Form)</div>
+      <div class="lbl" style="margin-top:20px;margin-bottom:8px">Kepatuhan per Kategori</div>
       ${catStats.map(cs=>`<div style="margin-bottom:12px">
-        <div class="row" style="font-size:12.5px"><b>${esc(cs.c)}</b><span>${cs.ok}/${cs.tot} aman (${cs.pct}%) • ${cs.inspCnt} lap.</span></div>
+        <div class="row" style="font-size:12.5px"><b>${esc(cs.c)}</b><span>${cs.ok}/${cs.tot} sesuai (${cs.pct}%) • ${cs.inspCnt} laporan</span></div>
         <div class="pbar"><div style="width:${cs.pct}%"></div></div>
       </div>`).join('')}
     </div>
@@ -2164,53 +2168,52 @@ function analytics(){
       <div class="lbl" style="margin-bottom:12px">Distribusi Status ${ALL_UNITS.length} Unit</div>
       ${donutSvg(st.uOk,st.uBad,st.uDue,st.uNever)}
       <div class="subcard" style="margin-top:16px">
-        <b style="font-size:13px">Export Rekap Bulanan (.xlsx)</b>
-        <div class="sub" style="margin:4px 0 10px">Hasilkan file Excel multi-sheet rapi siap cetak &amp; arsip perusahaan</div>
-        <button class="btn ok sm" data-a="xlsxall">Download Excel Multi-Sheet</button>
+        <b style="font-size:13px">Ekspor Rekapitulasi (.xlsx)</b>
+        <div class="sub" style="margin:4px 0 10px">Hasilkan dokumen Excel multi-lembar standar perusahaan</div>
+        <button class="btn ok sm" data-a="xlsxall">Unduh Excel (.xlsx)</button>
       </div>
     </div>
   </div>`;
 }
 
 function myship(){
-  const u=curUser(),list=myRecords();
+  const list=myRecords();
   return `
   <div class="card">
-    <div class="row" style="flex-wrap:wrap;gap:10px">
+    <div class="row">
       <div>
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="role-pill role-op">Akun Biasa • Inspeksi &amp; Kirim</span></div>
-        <b style="font-size:16px">Hasil Inspeksi Saya (${list.length})</b>
-        <div class="sub">Kirim ulang file Excel (.xlsx), WhatsApp, atau PDF hasil inspeksi Anda</div>
+        <b style="font-size:16px">Riwayat Kiriman (${list.length})</b>
+        <div class="sub">Dokumen laporan inspeksi yang telah dikirim</div>
       </div>
-      <button class="btn sm" data-a="tab" data-id="form">+ Inspeksi Baru</button>
+      <button class="btn sm" data-a="tab" data-id="form">+ Inspeksi</button>
     </div>
   </div>
   ${list.length?list.map(i=>{
     const bc=i.st==='baik'?'b-ok':i.done?'b-mu':'b-ng';
-    const bt=i.st==='baik'?'Baik':i.done?'Sudah ditangani':'Ada temuan';
+    const bt=i.st==='baik'?'Baik':i.done?'Ditindaklanjuti':'Perlu Tindakan';
     return `<div class="card">
       <div class="row" style="cursor:pointer" data-a="open" data-id="${i.id}">
         <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')}</div></div>
         <span class="badge ${bc}">${bt}</span>
       </div>
-      <div class="btn-row" style="margin-top:10px">
-        <button class="btn ok sm" data-a="xlsx1" data-id="${i.id}">Kirim Excel (.xlsx)</button>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn ok sm" data-a="xlsx1" data-id="${i.id}">Unduh Excel (.xlsx)</button>
         <button class="btn sm" data-a="waopen" data-id="${i.id}">Kirim WhatsApp</button>
-        <button class="btn out sm" data-a="open" data-id="${i.id}">${S.open===i.id?'Tutup Detail':'Detail'}</button>
       </div>
       ${S.open===i.id?detailHtml(i):''}
     </div>`;
-  }).join(''):`<div class="card empty">Belum ada inspeksi yang dikirim dari akun <b>${esc(u?u.username:'ini')}</b>.<div style="margin-top:10px"><button class="btn sm" data-a="tab" data-id="form">Mulai Inspeksi Sekarang</button></div></div>`}`;
+  }).join(''):`<div class="card empty">Belum ada laporan inspeksi yang dikirim.<div style="margin-top:12px"><button class="btn sm" data-a="tab" data-id="form">Buat Inspeksi Baru</button></div></div>`}`;
 }
 
 function profile(){
   const u=curUser(),master=isMaster();
-  const nama=(u&&u.name)||D.meta.by||'Inspector MA';
-  const nik=(u&&u.nik)||D.meta.nik||'NIK/NIP Belum Diisi';
-  const dept=`PT Mitrabara Adiperdana Tbk - ${(u&&u.dept)||D.meta.dept||'Fix Plant Maintenance'}`;
+  const nama=(u&&u.name)||D.meta.by||'Inspector';
+  const nik=(u&&u.nik)||D.meta.nik||'-';
+  const dept=`PT Mitrabara Adiperdana Tbk — ${(u&&u.dept)||D.meta.dept||'Fix Plant Maintenance'}`;
   const shift=(u&&u.shift)||D.meta.shift||'Shift 1';
   const job=(u&&u.job)||D.meta.role||'Electrical Technician';
   const userCnt=(D.users||[]).filter(x=>x.active!==false).length;
+  const calIc='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
   const item=(ic,lbl,act,sub='')=>`<button class="hub-item" data-a="${act}">
     <svg viewBox="0 0 24 24">${ic}</svg>
     <div style="min-width:0;flex:1"><div>${lbl}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>
@@ -2222,49 +2225,48 @@ function profile(){
       <div class="hub-cover"></div>
       <div class="hub-av">${initials(nama)}</div>
       <div class="hub-body">
-        <div style="margin-bottom:6px"><span class="role-pill ${master?'role-master':'role-op'}">${master?'MASTER • ALL ACCESS':'AKUN BIASA • INSPEKSI & KIRIM'}</span></div>
         <h2>${esc(nama)}</h2>
-        <div class="hub-nik">@${esc(u?u.username:'-')} • ${esc(nik)}</div>
+        <div class="hub-nik">${esc(nik)}</div>
         <div class="hub-dept">${esc(dept)}</div>
-        <div class="hub-shift">📅 ${esc(shift)} • ${esc(job)}</div>
-        ${master?`<button class="btn dark" data-a="editprof">View / Edit Profile</button>`:''}
+        <div class="hub-shift">${calIc}<span>${esc(shift)} • ${esc(job)}</span></div>
+        ${master?`<button class="btn dark" data-a="editprof">Ubah Profil</button>`:''}
       </div>
     </div>
 
     <div class="hub-menu">
-      ${master?item('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>','Kelola Akun &amp; Hak Akses','manageusers',`${userCnt} akun aktif (Master &amp; Akun Biasa)`):''}
-      ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Virtual ID Card','vidcard','Kartu Identitas Digital PT Mitrabara Adiperdana Tbk')}
-      ${item('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>','Ubah Password Akun Saya','changepass','Ganti password login untuk @'+esc(u?u.username:''))}
-      ${master?item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik KPI &amp; Grafik','openanalytics'):''}
-      ${master?item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Export Excel (.xlsx) Multi-Sheet','xlsxall','Unduh semua laporan format Excel resmi'):''}
-      ${master?item('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>','App Settings &amp; Backup Data','appsettings','Tema, Backup/Restore JSON, Demo Data'):item('<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>','Tema Tampilan','cycletheme','Ubah mode Otomatis / Terang / Gelap')}
-      ${item('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>','Privacy Policy &amp; Info Aplikasi','privacy')}
+      ${master?item('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>','Manajemen Pengguna','manageusers',`${userCnt} pengguna aktif`):''}
+      ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Kartu Identitas Digital','vidcard')}
+      ${item('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>','Ubah Kata Sandi','changepass')}
+      ${master?item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik Kinerja','openanalytics'):''}
+      ${master?item('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>','Ekspor Laporan Excel (.xlsx)','xlsxall'):''}
+      ${master?item('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>','Pengaturan &amp; Pencadangan Data','appsettings'):item('<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>','Tema Tampilan','cycletheme')}
+      ${item('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>','Informasi Aplikasi','privacy')}
     </div>
-    <button class="btn dg" data-a="logout">Keluar / Ganti Akun (Logout)</button>
+    <button class="btn dg" data-a="logout">Keluar</button>
   </div>`;
 }
 
 function openEditProfile(){
-  if(!isMaster()){toast('Akses khusus akun Master');return}
-  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Edit Profil Inspector</h2>
-  <div class="sub" style="margin-bottom:10px">Identitas ini otomatis mengisi form inspeksi &amp; Berita Acara Excel</div>
+  if(!isMaster()){toast('Akses ditolak');return}
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Ubah Profil</h2>
+  <div class="sub" style="margin-bottom:12px">Data identitas pemeriksa dan penanggung jawab laporan</div>
   <div class="f-grid">
     <div><label>Nama Lengkap</label><input id="p-by" value="${esc(D.meta.by)}" placeholder="Nama lengkap"></div>
-    <div><label>NIK / NIP</label><input id="p-nik" value="${esc(D.meta.nik)}" placeholder="Contoh: 0262410026"></div>
-    <div><label>Jabatan / Role</label><input id="p-role" value="${esc(D.meta.role)}" placeholder="Electrical Technician"></div>
+    <div><label>NIK / NIP</label><input id="p-nik" value="${esc(D.meta.nik)}" placeholder="Nomor induk karyawan"></div>
+    <div><label>Jabatan</label><input id="p-role" value="${esc(D.meta.role)}" placeholder="Electrical Technician"></div>
     <div><label>Departemen</label><input id="p-dept" value="${esc(D.meta.dept)}" placeholder="Fix Plant Maintenance"></div>
-    <div><label>Shift Default</label><select id="p-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${D.meta.shift===s?' selected':''}>${s}</option>`).join('')}</select></div>
-    <div><label>GL / Supervisor (Reviewed By)</label><input id="p-sup" value="${esc(D.meta.sup)}" placeholder="Nama supervisor"></div>
-    <div><label>Engineer (Approved By)</label><input id="p-eng" value="${esc(D.meta.eng||'')}" placeholder="Nama engineer"></div>
+    <div><label>Shift</label><select id="p-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${D.meta.shift===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label>Supervisor (Pemeriksa)</label><input id="p-sup" value="${esc(D.meta.sup)}" placeholder="Nama supervisor"></div>
+    <div><label>Engineer (Penyetuju)</label><input id="p-eng" value="${esc(D.meta.eng||'')}" placeholder="Nama engineer"></div>
   </div>
-  <button class="btn dark" style="margin-top:16px" data-a="saveprofile">Simpan Profil</button>
+  <button class="btn dark" style="margin-top:16px" data-a="saveprofile">Simpan</button>
   <button class="btn out" style="margin-top:8px" data-a="close">Tutup</button>`);
 }
 
 function openVirtualId(){
   const u=curUser(),master=isMaster();
-  const nama=(u&&u.name)||D.meta.by||'Inspector MA';
-  const nik=(u&&u.nik)||D.meta.nik||'NIK/NIP Belum Diisi';
+  const nama=(u&&u.name)||D.meta.by||'Inspector';
+  const nik=(u&&u.nik)||D.meta.nik||'-';
   const job=(u&&u.job)||D.meta.role||'Electrical Technician';
   const dept=(u&&u.dept)||D.meta.dept||'Fix Plant Maintenance';
   const shift=(u&&u.shift)||D.meta.shift||'Shift 1';
@@ -2272,30 +2274,30 @@ function openVirtualId(){
     <div class="vid-top">
       <img src="${LOGO_MA_SRC}" alt="MA">
       <b style="font-size:11.5px;letter-spacing:.5px">MITRABARA ADIPERDANA</b>
-      <span style="font-size:10.5px;opacity:.9;font-weight:700">${master?'MASTER':'INSPECTOR'}</span>
+      <span style="font-size:10.5px;opacity:.9;font-weight:700">ID CARD</span>
     </div>
     <div class="vid-body">
       <div class="vid-av">${initials(nama)}</div>
       <h2 style="font-size:18px">${esc(nama)}</h2>
-      <div class="code" style="color:#d4232b;margin:3px 0">${esc(nik)} • @${esc(u?u.username:'-')}</div>
-      <div class="sub" style="color:#334155">${esc(job)}</div>
-      <div class="sub" style="color:#64748b">PT Mitrabara Adiperdana Tbk • ${esc(dept)}</div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:11.5px;color:#475569">
+      <div class="code" style="color:#d4232b;margin:4px 0">${esc(nik)}</div>
+      <div class="sub" style="color:#334155;font-weight:600">${esc(job)}</div>
+      <div class="sub" style="color:#64748b;margin-top:2px">PT Mitrabara Adiperdana Tbk • ${esc(dept)}</div>
+      <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:11.5px;color:#475569">
         <span>Shift: <b>${esc(shift)}</b></span>
-        <span>Akses: <b style="color:${master?'#d4232b':'#059669'}">${master?'ALL ACCESS':'INSPEKSI & KIRIM'}</b></span>
+        <span>Status: <b style="color:#059669">AKTIF</b></span>
       </div>
     </div>
   </div>
-  ${master?`<button class="btn dark" data-a="editprof">Edit Data Profil</button>`:''}
+  ${master?`<button class="btn dark" data-a="editprof">Ubah Profil</button>`:''}
   <button class="btn out" style="margin-top:8px" data-a="close">Tutup</button>`);
 }
 
 function openManageUsers(){
-  if(!isMaster()){toast('Akses khusus akun Master');return}
+  if(!isMaster()){toast('Akses ditolak');return}
   const me=curUser();
-  sheet(`<div class="row" style="margin-bottom:10px">
-    <div><h2 style="font-size:18px">Kelola Akun Pengguna</h2><div class="sub">Atur akun Master (All Access) &amp; Akun Biasa (Inspeksi &amp; Kirim)</div></div>
-    <button class="btn sm" data-a="adduser">+ Akun</button>
+  sheet(`<div class="row" style="margin-bottom:12px">
+    <div><h2 style="font-size:18px">Manajemen Pengguna</h2><div class="sub">Daftar pengguna terdaftar pada perangkat</div></div>
+    <button class="btn sm" data-a="adduser">+ Tambah</button>
   </div>
   <div>${(D.users||[]).map(u=>{
     const m=u.role==='master',isMe=me&&me.id===u.id,act=u.active!==false;
@@ -2304,15 +2306,15 @@ function openManageUsers(){
         <div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <b>${esc(u.name||u.username)}</b>
-            <span class="role-pill ${m?'role-master':'role-op'}">${m?'Master':'Akun Biasa'}</span>
+            <span class="role-pill ${m?'role-master':'role-op'}">${m?'Administrator':'Inspector'}</span>
             ${!act?'<span class="badge b-ng">Nonaktif</span>':''}
-            ${isMe?'<span class="badge b-mu">Anda</span>':''}
+            ${isMe?'<span class="badge b-mu">Aktif</span>':''}
           </div>
-          <div class="sub">@${esc(u.username)} • NIK: ${esc(u.nik||'-')} • ${esc(u.shift||'Shift 1')}</div>
+          <div class="sub" style="margin-top:2px">${esc(u.username)} • NIK: ${esc(u.nik||'-')} • ${esc(u.shift||'Shift 1')}</div>
         </div>
       </div>
-      <div class="btn-row" style="margin-top:8px">
-        <button class="btn out sm" data-a="edituser" data-id="${u.id}">Edit / Reset Pass</button>
+      <div class="btn-row tri" style="margin-top:10px">
+        <button class="btn out sm" data-a="edituser" data-id="${u.id}">Ubah</button>
         ${!isMe?`<button class="btn sec sm" data-a="toggleuser" data-id="${u.id}">${act?'Nonaktifkan':'Aktifkan'}</button>`:''}
         ${!isMe?`<button class="btn dg sm" data-a="deluser" data-id="${u.id}">Hapus</button>`:''}
       </div>
@@ -2322,79 +2324,78 @@ function openManageUsers(){
 }
 
 function openUserForm(uidTarget){
-  if(!isMaster()){toast('Akses khusus akun Master');return}
+  if(!isMaster()){toast('Akses ditolak');return}
   const u=uidTarget?(D.users||[]).find(x=>x.id===uidTarget):null;
   const isEdit=!!u,me=curUser(),isMe=isEdit&&me&&me.id===u.id;
-  sheet(`<h2 style="font-size:18px;margin-bottom:4px">${isEdit?'Edit Akun Pengguna':'Tambah Akun Baru'}</h2>
-  <div class="sub" style="margin-bottom:10px">${isEdit?'Kosongkan password jika tidak ingin menggantinya':'Buat akun Master atau Akun Biasa untuk tim'}</div>
+  sheet(`<h2 style="font-size:18px;margin-bottom:12px">${isEdit?'Ubah Data Pengguna':'Tambah Pengguna'}</h2>
   <input type="hidden" id="u-id" value="${esc(u?u.id:'')}">
   <div class="f-grid">
-    <div><label>Username Login <span class="req">*</span></label><input id="u-uname" value="${esc(u?u.username:'')}" ${isEdit?'readonly style="opacity:.7"':''} placeholder="Contoh: budi01"></div>
-    <div><label>${isEdit?'Password Baru (opsional)':'Password / PIN <span class="req">*</span>'}</label><input id="u-pass" type="password" placeholder="${isEdit?'Biarkan kosong jika tetap':'Minimal 4 karakter'}"></div>
-    <div><label>Hak Akses / Peran</label><select id="u-role" ${isMe?'disabled':''}>
-      <option value="inspector"${!u||u.role==='inspector'?' selected':''}>Akun Biasa (Hanya Inspeksi &amp; Kirim Hasil)</option>
-      <option value="master"${u&&u.role==='master'?' selected':''}>Akun Master (All Access)</option>
+    <div><label>Username <span class="req">*</span></label><input id="u-uname" value="${esc(u?u.username:'')}" ${isEdit?'readonly style="opacity:.7"':''} placeholder="Masukkan username"></div>
+    <div><label>${isEdit?'Kata Sandi Baru (opsional)':'Kata Sandi <span class="req">*</span>'}</label><input id="u-pass" type="password" placeholder="${isEdit?'Kosongkan jika tidak diubah':'Minimal 4 karakter'}"></div>
+    <div><label>Peran</label><select id="u-role" ${isMe?'disabled':''}>
+      <option value="inspector"${!u||u.role==='inspector'?' selected':''}>Inspector</option>
+      <option value="master"${u&&u.role==='master'?' selected':''}>Administrator</option>
     </select></div>
-    <div><label>Nama Lengkap <span class="req">*</span></label><input id="u-name" value="${esc(u?u.name:'')}" placeholder="Nama teknisi / pengawas"></div>
-    <div><label>NIK / NIP</label><input id="u-nik" value="${esc(u?u.nik:'')}" placeholder="Opsional"></div>
+    <div><label>Nama Lengkap <span class="req">*</span></label><input id="u-name" value="${esc(u?u.name:'')}" placeholder="Nama lengkap"></div>
+    <div><label>NIK / NIP</label><input id="u-nik" value="${esc(u?u.nik:'')}" placeholder="Nomor induk karyawan"></div>
     <div><label>Jabatan</label><input id="u-job" value="${esc(u?u.job:'Electrical Technician')}" placeholder="Electrical Technician"></div>
     <div><label>Departemen</label><input id="u-dept" value="${esc(u?u.dept:'Fix Plant Maintenance')}" placeholder="Fix Plant Maintenance"></div>
-    <div><label>Shift Default</label><select id="u-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${(u&&u.shift===s)||(!u&&s==='Shift 1')?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div><label>Shift</label><select id="u-shift">${['Shift 1','Shift 2','Shift 3','Non-Shift'].map(s=>`<option${(u&&u.shift===s)||(!u&&s==='Shift 1')?' selected':''}>${s}</option>`).join('')}</select></div>
   </div>
-  <button class="btn" style="margin-top:16px" data-a="saveuser">${isEdit?'Simpan Perubahan':'Buat Akun'}</button>
+  <button class="btn" style="margin-top:16px" data-a="saveuser">${isEdit?'Simpan Perubahan':'Simpan'}</button>
   <button class="btn out" style="margin-top:8px" data-a="manageusers">Kembali</button>`);
 }
 
 function openChangePass(){
   const u=curUser();if(!u)return;
-  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Ubah Password Akun</h2>
-  <div class="sub" style="margin-bottom:10px">Akun aktif: <b>@${esc(u.username)}</b></div>
-  <label>Password Saat Ini <span class="req">*</span></label><input id="cp-old" type="password" placeholder="Masukkan password lama">
-  <label>Password Baru <span class="req">*</span></label><input id="cp-new" type="password" placeholder="Minimal 4 karakter">
-  <label>Konfirmasi Password Baru <span class="req">*</span></label><input id="cp-new2" type="password" placeholder="Ulangi password baru">
-  <button class="btn" style="margin-top:16px" data-a="savepass">Simpan Password Baru</button>
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Ubah Kata Sandi</h2>
+  <div class="sub" style="margin-bottom:12px">Pengguna: <b>${esc(u.username)}</b></div>
+  <label>Kata Sandi Saat Ini <span class="req">*</span></label><input id="cp-old" type="password" placeholder="Masukkan kata sandi saat ini">
+  <label>Kata Sandi Baru <span class="req">*</span></label><input id="cp-new" type="password" placeholder="Minimal 4 karakter">
+  <label>Konfirmasi Kata Sandi Baru <span class="req">*</span></label><input id="cp-new2" type="password" placeholder="Ulangi kata sandi baru">
+  <button class="btn" style="margin-top:16px" data-a="savepass">Simpan</button>
   <button class="btn out" style="margin-top:8px" data-a="close">Batal</button>`);
 }
 
 function openAppSettings(){
-  if(!isMaster()){toast('Akses khusus akun Master');return}
+  if(!isMaster()){toast('Akses ditolak');return}
   const th=D.meta.theme||'auto';
-  sheet(`<h2 style="font-size:18px;margin-bottom:10px">App Settings &amp; Data</h2>
+  sheet(`<h2 style="font-size:18px;margin-bottom:10px">Pengaturan Aplikasi</h2>
   <div class="card">
     <div class="lbl">Tema Tampilan</div>
     <div class="seg">${[['auto','Otomatis'],['light','Terang'],['dark','Gelap']].map(x=>`<button class="${th===x[0]?'on na':''}" data-a="theme" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   </div>
-  ${S.installPrompt?`<div class="card"><div class="lbl">Install Aplikasi</div><button class="btn dark" style="margin-top:8px" data-a="install">Install ke Layar Utama</button></div>`:''}
+  ${S.installPrompt?`<div class="card"><div class="lbl">Instalasi Aplikasi</div><button class="btn dark" style="margin-top:8px" data-a="install">Pasang ke Layar Utama</button></div>`:''}
   <div class="card">
-    <div class="lbl">Backup &amp; Restore Database</div>
+    <div class="lbl">Pencadangan &amp; Pemulihan Data</div>
     <div class="btn-row">
-      <button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>
-      <button class="btn sec sm" data-a="backup">Backup (.json)</button>
+      <button class="btn ok sm" data-a="xlsxall">Ekspor Excel (.xlsx)</button>
+      <button class="btn sec sm" data-a="backup">Cadangkan (.json)</button>
     </div>
-    <label style="margin-top:12px">Restore Database (.json)</label>
+    <label style="margin-top:12px">Pulihkan Data (.json)</label>
     <input type="file" id="restore-file" accept=".json,application/json">
     <div class="btn-row" style="margin-top:14px">
-      <button class="btn out sm" data-a="seeddemo">Isi Data Demo</button>
-      <button class="btn dg sm" data-a="clearall">Hapus Semua Data</button>
+      <button class="btn out sm" data-a="seeddemo">Muat Data Contoh</button>
+      <button class="btn dg sm" data-a="clearall">Hapus Seluruh Data</button>
     </div>
   </div>
   <button class="btn out" data-a="close">Tutup</button>`);
 }
 
 function openPrivacySheet(){
-  sheet(`<h2 style="font-size:18px;margin-bottom:6px">Privacy Policy &amp; Info Aplikasi</h2>
+  sheet(`<h2 style="font-size:18px;margin-bottom:8px">Informasi Aplikasi</h2>
   <div class="card">
-    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.3)</b>
-    <div class="sub" style="margin-top:6px">Aplikasi Inspeksi Preventif dengan sistem login multi-peran (<b>Master</b> &amp; <b>Akun Biasa</b>) untuk operasional <b>PT Mitrabara Adiperdana Tbk</b>.</div>
-    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal &amp; Offline:</b> Seluruh data inspeksi, foto temuan, tanda tangan, profil, dan kredensial akun (ter-hash) disimpan secara lokal di perangkat pengguna (<code>localStorage</code>) dan tidak dikirim ke server eksternal.<br>• <b>Ekspor Dokumen:</b> File <code>.xlsx</code> disimpan ke folder <code>Documents/MA_Inspect/</code> dan hanya dibagikan atas persetujuan pengguna.</div>
+    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.4)</b>
+    <div class="sub" style="margin-top:6px">Sistem Inspeksi Pemeliharaan Preventif PT Mitrabara Adiperdana Tbk.</div>
+    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal:</b> Data inspeksi, dokumentasi foto, tanda tangan digital, dan profil tersimpan secara lokal pada perangkat.<br>• <b>Ekspor Dokumen:</b> Berkas laporan <code>.xlsx</code> disimpan pada direktori <code>Documents/MA_Inspect/</code>.</div>
   </div>
   <button class="btn out" data-a="close">Tutup</button>`);
 }
 
 function openSearchSheet(){
-  if(!isMaster()){toast('Akses khusus akun Master');return}
-  sheet(`<h2 style="font-size:18px;margin-bottom:8px">Cari Unit &amp; Riwayat</h2>
-  <input id="gsearch" placeholder="Ketik nama panel, motor, lokasi, atau inspector..." autofocus>
+  if(!isMaster()){toast('Akses ditolak');return}
+  sheet(`<h2 style="font-size:18px;margin-bottom:8px">Pencarian Unit &amp; Riwayat</h2>
+  <input id="gsearch" placeholder="Cari unit, lokasi, atau pemeriksa..." autofocus>
   <div id="gsearch-res" style="margin-top:12px"></div>
   <button class="btn out" style="margin-top:10px" data-a="close">Tutup</button>`);
   renderGlobalSearch('');
@@ -2518,29 +2519,21 @@ function renderLogin(){
       <p>PT MITRABARA ADIPERDANA TBK</p>
     </div>
     <form class="login-card" id="login-form" autocomplete="on">
-      <h2 style="font-size:18px;font-weight:800">Masuk ke Aplikasi</h2>
-      <div class="sub" style="margin-top:2px;margin-bottom:14px">Gunakan akun Master (All Access) atau Akun Biasa (Inspeksi &amp; Kirim)</div>
-      <label for="lg-user">Username atau NIK / NIP</label>
-      <input id="lg-user" name="username" placeholder="Contoh: master atau inspector" autocomplete="username" autocapitalize="none" required>
-      <label for="lg-pass">Password</label>
+      <div class="login-head">
+        <h2>Masuk</h2>
+        <p>Sistem Inspeksi Pemeliharaan Preventif</p>
+      </div>
+      <label for="lg-user">Username / NIK</label>
+      <input id="lg-user" name="username" placeholder="Masukkan username atau NIK" autocomplete="username" autocapitalize="none" required>
+      <label for="lg-pass">Kata Sandi</label>
       <div class="pass-wrap">
-        <input id="lg-pass" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
-        <button type="button" class="pass-eye" data-a="togglepass" aria-label="Tampilkan Password">
+        <input id="lg-pass" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+        <button type="button" class="pass-eye" data-a="togglepass" aria-label="Tampilkan Kata Sandi">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
       <div id="lg-err" class="login-err"></div>
-      <button type="submit" class="btn" style="margin-top:16px;padding:13px">Masuk Aplikasi</button>
-      <div class="role-info">
-        <div class="role-box">
-          <b style="color:var(--pr)">Akun Master</b>
-          <span>All access: Dashboard, Unit, Analitik, Riwayat, Kelola Akun &amp; Backup</span>
-        </div>
-        <div class="role-box">
-          <b style="color:var(--ok)">Akun Biasa</b>
-          <span>Khusus melakukan inspeksi &amp; kirim hasil inspeksi (.xlsx / WA)</span>
-        </div>
-      </div>
+      <button type="submit" class="btn" style="margin-top:18px;padding:13px">Masuk</button>
     </form>
   </div>`;
 }
@@ -2565,7 +2558,7 @@ function renderChrome(){
       <div class="avatar">${initials(dispName)}</div>
       <div class="s-user-info">
         <b>${esc(dispName)}</b>
-        <span>${master?'Master • All Access':'Akun Biasa • Inspeksi'}</span>
+        <span>${esc(u.job||(master?'Administrator':'Inspector'))}</span>
       </div>
     </div>
     <div class="s-nav">
@@ -2576,9 +2569,9 @@ function renderChrome(){
       </button>`).join('')}
     </div>
     <div class="s-foot">
-      ${S.installPrompt?`<button class="btn sm" data-a="install">Install Aplikasi</button>`:''}
-      ${master?`<button class="btn ok sm" data-a="xlsxall">Export Excel (.xlsx)</button>`:''}
-      <button class="btn dg sm" data-a="logout">Keluar (${esc(u.username)})</button>
+      ${S.installPrompt?`<button class="btn sm" data-a="install">Pasang Aplikasi</button>`:''}
+      ${master?`<button class="btn ok sm" data-a="xlsxall">Ekspor Excel (.xlsx)</button>`:''}
+      <button class="btn dg sm" data-a="logout">Keluar</button>
     </div>`;
 
   $('topbar').innerHTML=`
@@ -2587,35 +2580,34 @@ function renderChrome(){
         <img src="${LOGO_MA_SRC}" alt="MA">
         <span>MITRABARA<br>ADIPERDANA</span>
       </div>
-      <div class="tb-title${(master&&S.tab==='home')?' hide-mob':''}">${master&&S.tab==='profile'?'My Hub':curNav[1]}</div>
+      <div class="tb-title${(master&&S.tab==='home')?' hide-mob':''}">${curNav[1]}</div>
     </div>
     <div class="tb-right">
-      ${S.installPrompt?`<button class="icon-btn" data-a="install" title="Install App">Install</button>`:''}
+      ${S.installPrompt?`<button class="icon-btn" data-a="install" title="Pasang Aplikasi">Pasang</button>`:''}
       ${master?`
-        <button class="icon-btn" data-a="tab" data-id="hist" title="Tasks &amp; Temuan">
+        <button class="icon-btn" data-a="tab" data-id="hist" title="Riwayat &amp; Temuan">
           <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
           ${openCnt?`<span class="bell-cnt">${openCnt}</span>`:''}
         </button>
-        <button class="icon-btn" data-a="searchsheet" title="Cari Unit &amp; Riwayat">
+        <button class="icon-btn" data-a="searchsheet" title="Pencarian">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         </button>`:`
-        <span class="role-pill role-op" style="margin-right:2px">Inspeksi</span>
-        <button class="icon-btn" data-a="logout" title="Keluar / Ganti Akun" style="color:var(--ng)">
+        <button class="icon-btn" data-a="logout" title="Keluar" style="color:var(--ng)">
           <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span>Keluar</span>
         </button>`}
     </div>`;
 
   const mobTabs=master?[
-    ['home','Dashboard',NAV[0][2]],
-    ['hist','Tasks',NAV[3][2]],
-    ['form','','<path d="M12 5v14M5 12h14"/>',true],
-    ['apps','Apps',NAV[2][2]],
-    ['profile','My Hub',NAV[5][2]]
+    ['home','Beranda',NAV[0][2]],
+    ['hist','Riwayat',NAV[3][2]],
+    ['form','Inspeksi','<path d="M12 5v14M5 12h14"/>',true],
+    ['apps','Modul',NAV[2][2]],
+    ['profile','Profil',NAV[5][2]]
   ]:[
     ['myship','Kiriman',NAV[3][2]],
-    ['form','','<path d="M12 5v14M5 12h14"/>',true],
-    ['profile','Akun',NAV[5][2]]
+    ['form','Inspeksi','<path d="M12 5v14M5 12h14"/>',true],
+    ['profile','Profil',NAV[5][2]]
   ];
   const activeTab=(master&&(S.tab==='units'||S.tab==='analytics'))?'apps':S.tab;
   $('bnav').innerHTML=`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#a3161d"/></svg>`
@@ -2680,8 +2672,8 @@ document.addEventListener('click',async e=>{
     return;
   }
   const u=curUser();
-  if(!u){toast('Silakan login terlebih dahulu');return}
-  if(MASTER_ONLY.has(a)&&u.role!=='master'){toast('Akses khusus akun Master');return}
+  if(!u){toast('Silakan masuk terlebih dahulu');return}
+  if(MASTER_ONLY.has(a)&&u.role!=='master'){toast('Akses ditolak');return}
 
   if(a==='logout'){logout()}
   else if(a==='againform'){sheet();S.tab='form';S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
@@ -2706,42 +2698,42 @@ document.addEventListener('click',async e=>{
     const job=$('u-job').value.trim()||'Electrical Technician';
     const dept=$('u-dept').value.trim()||'Fix Plant Maintenance';
     const shift=$('u-shift').value||'Shift 1';
-    if(!uname||!name){toast('Username dan Nama wajib diisi');return}
-    if(!/^[a-z0-9_.-]{3,24}$/.test(uname)){toast('Username 3-24 huruf/angka tanpa spasi');return}
+    if(!uname||!name){toast('Username dan nama lengkap wajib diisi');return}
+    if(!/^[a-z0-9_.-]{3,24}$/.test(uname)){toast('Username harus 3–24 karakter tanpa spasi');return}
     if(uidEdit){
       const target=D.users.find(x=>x.id===uidEdit);
       if(!target)return;
-      if(pass&&pass.length<4){toast('Password minimal 4 karakter');return}
+      if(pass&&pass.length<4){toast('Kata sandi minimal 4 karakter');return}
       target.name=name;target.nik=nik;target.job=job;target.dept=dept;target.shift=shift;
       if(target.id!==u.id)target.role=role;
       if(pass)target.passHash=hashPass(target.username,pass);
       if(target.id===u.id)syncUserMeta(target);
-      save();openManageUsers();renderChrome();toast('Akun diperbarui');
+      save();openManageUsers();renderChrome();toast('Data pengguna diperbarui');
     }else{
-      if(pass.length<4){toast('Password minimal 4 karakter');return}
-      if(D.users.some(x=>x.username.toLowerCase()===uname)){toast('Username sudah digunakan');return}
+      if(pass.length<4){toast('Kata sandi minimal 4 karakter');return}
+      if(D.users.some(x=>x.username.toLowerCase()===uname)){toast('Username sudah terdaftar');return}
       D.users.push({id:'u_'+uid(),username:uname,name,nik,role,job,dept,shift,active:true,passHash:hashPass(uname,pass)});
-      save();openManageUsers();toast('Akun baru dibuat: @'+uname);
+      save();openManageUsers();toast('Pengguna baru berhasil ditambahkan');
     }
   }
   else if(a==='toggleuser'){
     const target=D.users.find(x=>x.id===id);
     if(!target||target.id===u.id)return;
     target.active=target.active===false?true:false;
-    save();openManageUsers();toast(target.active?'Akun diaktifkan':'Akun dinonaktifkan');
+    save();openManageUsers();toast(target.active?'Pengguna diaktifkan':'Pengguna dinonaktifkan');
   }
   else if(a==='deluser'){
     const target=D.users.find(x=>x.id===id);
     if(!target||target.id===u.id)return;
-    if(twice(t,'Konfirmasi Hapus?')){D.users=D.users.filter(x=>x.id!==id);save();openManageUsers();toast('Akun dihapus')}
+    if(twice(t,'Konfirmasi Hapus?')){D.users=D.users.filter(x=>x.id!==id);save();openManageUsers();toast('Pengguna dihapus')}
   }
   else if(a==='savepass'){
     const oldP=$('cp-old').value,newP=$('cp-new').value,newP2=$('cp-new2').value;
-    if(!verifyPass(u,oldP)){toast('Password saat ini salah');return}
-    if(newP.length<4){toast('Password baru minimal 4 karakter');return}
-    if(newP!==newP2){toast('Konfirmasi password tidak cocok');return}
+    if(!verifyPass(u,oldP)){toast('Kata sandi saat ini tidak sesuai');return}
+    if(newP.length<4){toast('Kata sandi baru minimal 4 karakter');return}
+    if(newP!==newP2){toast('Konfirmasi kata sandi tidak sesuai');return}
     u.passHash=hashPass(u.username,newP);
-    save();sheet();toast('Password berhasil diubah');
+    save();sheet();toast('Kata sandi berhasil diperbarui');
   }
   else if(a==='appsettings'){openAppSettings()}
   else if(a==='privacy'){openPrivacySheet()}
@@ -2782,7 +2774,7 @@ document.addEventListener('click',async e=>{
         dr.data[x.id]='Y';S.missing=S.missing.filter(m=>m!==x.id);
       }
     });
-    save();render();toast('Semua checklist ditandai Y');
+    save();render();toast('Seluruh daftar periksa ditandai Y');
   }
   else if(a==='copylast'){
     const f=FMAP[S.fid],dr=getDraft(S.fid);
@@ -2794,7 +2786,7 @@ document.addEventListener('click',async e=>{
           if(prev.data[x.id]!=null)dr.data[x.id]=prev.data[x.id];
         }
       });
-      save();render();toast('Referensi terakhir dimuat — silakan cek & sesuaikan nilai terbaru');
+      save();render();toast('Data referensi terakhir dimuat; periksa kembali nilai terbaru');
     }
   }
   else if(a==='setol'){
@@ -2847,10 +2839,10 @@ document.addEventListener('click',async e=>{
   }
   else if(a==='backup'){
     downloadFile(`backup_inspeksi_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(D,null,2),'application/json');
-    toast('Backup JSON diunduh');
+    toast('Berkas cadangan JSON diunduh');
   }
   else if(a==='seeddemo'){seedDemoData()}
-  else if(a==='clearall'){if(twice(t,'Tekan lagi untuk hapus SEMUA')){D.insp=[];D.drafts={};save();render();toast('Semua riwayat dihapus')}}
+  else if(a==='clearall'){if(twice(t,'Konfirmasi Hapus Seluruh Data')){D.insp=[];D.drafts={};save();render();toast('Seluruh riwayat laporan dihapus')}}
   else if(a==='install'&&S.installPrompt){
     S.installPrompt.prompt();
     const res=await S.installPrompt.userChoice;
@@ -2913,7 +2905,7 @@ document.addEventListener('change',async e=>{
     t.value='';
   }
   else if(t.id==='restore-file'&&t.files[0]){
-    if(!isMaster()){toast('Akses khusus akun Master');t.value='';return}
+    if(!isMaster()){toast('Akses ditolak');t.value='';return}
     try{
       const parsed=JSON.parse(await t.files[0].text());
       if(!Array.isArray(parsed.insp))throw new Error('Invalid');
@@ -2922,8 +2914,8 @@ document.addEventListener('change',async e=>{
       D.insp=D.insp.map(migrateRecord);
       D.session=curSess;
       ensureAuthState(D);
-      save();applyTheme();render();toast(`Berhasil memulihkan ${D.insp.length} riwayat`);
-    }catch(err){toast('File backup tidak valid')}
+      save();applyTheme();render();toast(`Berhasil memulihkan ${D.insp.length} laporan`);
+    }catch(err){toast('Berkas cadangan tidak valid')}
     t.value='';
   }
 });
