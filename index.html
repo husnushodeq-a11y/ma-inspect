@@ -1025,6 +1025,7 @@ const NAV=[
 const NAV_INSPECTOR=[
   ['form','Inspeksi',NAV[1][2]],
   ['myship','Riwayat Kiriman',NAV[3][2]],
+  ['apps','Modul',NAV[2][2]],
   ['profile','Profil',NAV[5][2]]
 ];
 
@@ -1860,6 +1861,18 @@ function home(){
 function bumpUse(k){D.meta.use=D.meta.use||{};D.meta.use[k]=(D.meta.use[k]||0)+1;saveSoon()}
 
 function appList(){
+  const master=isMaster();
+  if(!master){
+    const myOpen=myRecords().filter(i=>i.st==='tindak'&&!i.done).length;
+    return [
+      {id:'elec',n:'Inspeksi Electrical',sub:FORMS.length+' formulir • '+ALL_UNITS.length+' unit',at:'data-a="appopen" data-v="elec"'},
+      {id:'mech',n:'Inspeksi Mekanik',sub:'Segera hadir',soon:1,at:'data-a="appopen" data-v="mech"'},
+      {id:'job',n:'Jobcard',sub:'Laporan kerja',soon:1,at:'data-a="appopen" data-v="job"'},
+      {id:'ss',n:'SS',sub:'Usulan perbaikan',at:'data-a="appopen" data-v="ss"'},
+      {id:'tasks',n:'Riwayat Kiriman',sub:'Arsip kiriman',bdg:myOpen,at:'data-a="tab" data-id="myship"'},
+      {id:'vid',n:'Kartu Identitas',sub:'ID Digital',at:'data-a="vidcard"'}
+    ];
+  }
   const due=ALL_UNITS.filter(u=>['tindak','telat'].includes(unitDue(u).code)).length;
   const open=D.insp.filter(i=>i.st==='tindak'&&!i.done).length;
   return [
@@ -1891,10 +1904,10 @@ function appTile(a){
 }
 
 function appsLauncher(){
-  const list=appList(),use=D.meta.use||{};
-  const pref=['elec','units','kpi','tasks','search','exp'];
+  const list=appList(),use=D.meta.use||{},cap=isMaster()?6:3;
+  const pref=['elec','ss','units','kpi','tasks','search','exp'];
   const freq=list.filter(a=>!a.soon).map(a=>({a,c:use[a.id]||0,i:pref.indexOf(a.id)<0?99:pref.indexOf(a.id)}))
-    .sort((x,y)=>y.c-x.c||x.i-y.i).slice(0,6).map(x=>x.a);
+    .sort((x,y)=>y.c-x.c||x.i-y.i).slice(0,cap).map(x=>x.a);
   return `<h2 class="app-sec">Sering Digunakan</h2>
   <div class="app-grid">${freq.map(appTile).join('')}</div>
   <div class="app-div"></div>
@@ -1912,19 +1925,21 @@ function appsEmpty(id){
 }
 
 function apps(){
+  const master=isMaster();
   let sub=S.appsSub||'launcher';
   if(sub==='elec')sub='forms';
+  if(!master&&(sub==='units'||sub==='analytics')){sub='launcher';S.appsSub='launcher'}
   if(sub==='launcher')return appsLauncher();
   const back=`<button class="app-back" data-a="appback"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Semua Modul</button>`;
   if(sub==='ss')return back+ssView();
   if(['mech','job'].includes(sub))return back+appsEmpty(sub);
-  const navBar=back+`<div class="pills" style="margin-bottom:10px">
+  const navBar=master?(back+`<div class="pills" style="margin-bottom:10px">
     <button class="pill${sub==='forms'?' on':''}" data-a="appssub" data-v="forms">Formulir Inspeksi (${FORMS.length})</button>
     <button class="pill${sub==='units'?' on':''}" data-a="appssub" data-v="units">Daftar Unit (${ALL_UNITS.length})</button>
     <button class="pill${sub==='analytics'?' on':''}" data-a="appssub" data-v="analytics">Analitik Kinerja</button>
-  </div>`;
-  if(sub==='units')return navBar+units();
-  if(sub==='analytics')return navBar+analytics();
+  </div>`):back;
+  if(master&&sub==='units')return navBar+units();
+  if(master&&sub==='analytics')return navBar+analytics();
   return navBar+`<div class="qgrid">${FORMS.map(f=>{
     const cnt=f.locations?f.locations.length+' unit':'1 area';
     const hasDr=D.drafts[f.id]&&Object.keys(D.drafts[f.id].data||{}).length>3;
@@ -1932,13 +1947,13 @@ function apps(){
       <div class="row" style="width:100%"><span class="qcard-ic">${f.code}</span>${hasDr?'<span class="badge b-wa">Draf</span>':''}</div>
       <div><b>${esc(f.title)}</b><span>${cnt} • Interval ${f.iv} hari</span></div>
     </button>`;
-  }).join('')}</div>
-  <div class="card" style="margin-top:14px">
+  }).join('')}</div>`
+  +(master?`<div class="card" style="margin-top:14px">
     <div class="row">
       <div><b>Ekspor Laporan Excel (.xlsx)</b><div class="sub">Rekapitulasi seluruh formulir format resmi perusahaan</div></div>
       <button class="btn ok sm" data-a="xlsxall">Unduh .xlsx</button>
     </div>
-  </div>`;
+  </div>`:'');
 }
 
 function filteredUnits(){
@@ -2549,7 +2564,7 @@ function openAppSettings(){
 function openPrivacySheet(){
   sheet(`<h2 style="font-size:18px;margin-bottom:8px">Informasi Aplikasi</h2>
   <div class="card">
-    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.5)</b>
+    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.6)</b>
     <div class="sub" style="margin-top:6px">Sistem Inspeksi Pemeliharaan Preventif PT Mitrabara Adiperdana Tbk.</div>
     <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal:</b> Data inspeksi, dokumentasi foto, tanda tangan digital, dan profil tersimpan secara lokal pada perangkat.<br>• <b>Ekspor Dokumen:</b> Berkas laporan <code>.xlsx</code> disimpan pada direktori <code>Documents/MA_Inspect/</code>.</div>
   </div>
@@ -2769,12 +2784,13 @@ function renderChrome(){
     ['apps','Modul',NAV[2][2]],
     ['profile','Profil',NAV[5][2]]
   ]:[
+    ['form','Inspeksi',NAV[1][2]],
     ['myship','Kiriman',NAV[3][2]],
-    ['form','Inspeksi','<path d="M12 5v14M5 12h14"/>',true],
+    ['apps','Modul',NAV[2][2]],
     ['profile','Profil',NAV[5][2]]
   ];
   const activeTab=(master&&(S.tab==='units'||S.tab==='analytics'))?'apps':S.tab;
-  $('bnav').innerHTML=`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#a3161d"/></svg>`
+  $('bnav').innerHTML=(master?`<svg class="bnav-arch" viewBox="0 0 140 26" preserveAspectRatio="none"><path d="M0,26 C34,26 42,2 70,2 C98,2 106,26 140,26 Z" fill="#a3161d"/></svg>`:'')
     +mobTabs.map(t=>`
     <button class="${activeTab===t[0]?'on':''}${t[3]?' fab-btn':''}" data-a="tab" data-id="${t[0]}">
       ${t[3]?`<span class="fab-circle"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`:`<span class="b-ic-box"><svg viewBox="0 0 24 24">${t[2]}</svg></span>`}
@@ -2790,7 +2806,7 @@ function render(){
   document.body.classList.remove('auth-locked');
   const lg=$('login-screen');if(lg)lg.innerHTML='';
   const master=u.role==='master';
-  const allowedTabs=master?['home','apps','units','form','hist','analytics','profile']:['form','myship','profile'];
+  const allowedTabs=master?['home','apps','units','form','hist','analytics','profile']:['form','myship','apps','profile'];
   if(!allowedTabs.includes(S.tab))S.tab=master?'home':'form';
   renderChrome();
   const el=$('app');
@@ -2807,7 +2823,7 @@ function twice(t,txt){
   return true;
 }
 
-const MASTER_ONLY=new Set(['slide','appopen','appback','appssub','openapps','openanalytics','editprof','appsettings','searchsheet','ucat','hst','openhist','inspectunit','resolve','resok','del','xlsxform','xlsxfilt','xlsxall','printtbl','saveprofile','backup','seeddemo','clearall','manageusers','adduser','edituser','saveuser','toggleuser','deluser']);
+const MASTER_ONLY=new Set(['slide','appssub','openapps','openanalytics','editprof','appsettings','searchsheet','ucat','hst','openhist','inspectunit','resolve','resok','del','xlsxform','xlsxfilt','xlsxall','printtbl','saveprofile','backup','seeddemo','clearall','manageusers','adduser','edituser','saveuser','toggleuser','deluser']);
 
 document.addEventListener('submit',e=>{
   if(e.target&&e.target.id==='login-form'){
@@ -2838,15 +2854,15 @@ document.addEventListener('click',async e=>{
   const u=curUser();
   if(!u){toast('Silakan masuk terlebih dahulu');return}
   if(MASTER_ONLY.has(a)&&u.role!=='master'){toast('Akses ditolak');return}
-  if(t.dataset.u&&u.role==='master')bumpUse(t.dataset.u);
-  if(a==='tab'&&id==='apps')S.appsSub='launcher';
+  if(t.dataset.u)bumpUse(t.dataset.u);
+  if(a==='tab'&&id==='apps'){S.appsSub='launcher';SSS.mode='list'}
 
   if(a==='logout'){logout()}
   else if(a==='againform'){sheet();S.tab='form';S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
   else if(a==='tab'){S.tab=id;S.missing=[];S.locQ='';render();window.scrollTo(0,0)}
   else if(a==='slide'){S.slide=parseInt(t.dataset.v,10)||0;render()}
-  else if(a==='appopen'){S.appsSub=t.dataset.v;S.tab='apps';render();window.scrollTo(0,0)}
-  else if(a==='appback'){S.appsSub='launcher';render();window.scrollTo(0,0)}
+  else if(a==='appopen'){const v=t.dataset.v;if(!isMaster()&&!['elec','mech','job','ss'].includes(v)){toast('Akses ditolak');return}SSS.mode='list';S.appsSub=v;S.tab='apps';render();window.scrollTo(0,0)}
+  else if(a==='appback'){SSS.mode='list';S.appsSub='launcher';render();window.scrollTo(0,0)}
   else if(a==='appssub'){S.appsSub=t.dataset.v;S.tab='apps';render()}
   else if(a==='openapps'){S.appsSub=t.dataset.sub||'forms';S.tab='apps';render();window.scrollTo(0,0)}
   else if(a==='openanalytics'){S.tab='apps';S.appsSub='analytics';render();window.scrollTo(0,0)}
@@ -3094,6 +3110,10 @@ const SS_JENIS=['Quality','Cost','Delivery','Safety','Morale'];
 const SS_TINJ=['Menciptakan','Meningkatkan standar','Mencontoh'];
 const SS_KRIT=[['Ide','Keaslian'],['Usaha','Perencanaan konsep pelaksanaan'],['Usaha','Keterlibatan'],['Usaha','Proses pelaksanaan'],['Usaha','Sumber daya'],['Hasil','Quality'],['Hasil','Cos'],['Hasil','Delivery'],['Hasil','Safety, Healty & Environment'],['Hasil','Morale']];
 const ssList=()=>D.ss||(D.ss=[]);
+const mySsList=()=>isMaster()?ssList():ssList().filter(r=>r.uid===curUser()?.id);
+const ssDraftKey=()=>curUser()?.id||'anon';
+const getSsDraft=()=>D.ssDrafts&&D.ssDrafts[ssDraftKey()]||null;
+const setSsDraft=v=>{D.ssDrafts=D.ssDrafts||{};if(v)D.ssDrafts[ssDraftKey()]=v;else delete D.ssDrafts[ssDraftKey()]};
 const ssTotal=r=>SS_KRIT.reduce((s,k,i)=>s+(+(r.nilai&&r.nilai[i])||0),0);
 const ssFmtD=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');if(isNaN(d))return s;return String(d.getDate()).padStart(2,'0')+'-'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+'-'+String(d.getFullYear()).slice(2)};
 const ssBlank=()=>({tgl:nowLocal().slice(0,10),no:'',distrik:'MRBL',nama:D.meta.by||'',posisi:D.meta.role||'',dept:'MTC',nik:D.meta.nik||'',tglSerah:nowLocal().slice(0,10),lokasi:'',masalah:'',judul:'',jenis:[],sebelum:'',uraian:'',tinj:[],atasan:D.meta.sup||'',tglAtasan:'',status:'',foto:'',manfaat:'',dampak:{},nilai:{},tglParaf:''});
@@ -3101,7 +3121,7 @@ const ssSample=()=>({...ssBlank(),tgl:'2025-01-15',nama:'WAHYU SASONGKO AJI',pos
 
 function ssView(){
   if(SSS.mode==='edit')return ssEdit();
-  const L=ssList().slice().sort((a,b)=>b.t-a.t);
+  const L=mySsList().slice().sort((a,b)=>b.t-a.t);
   return `<div class="card"><div class="sst">SS — Usulan Perbaikan</div><div class="sub">${L.length} usulan tersimpan</div>
   <div class="btn-row"><button class="btn" data-ss="new">+ Usulan Baru</button>${L.length?'<button class="btn ok" data-ss="xlsall">Ekspor Semua (.xlsx)</button>':''}</div></div>`
   +L.map(r=>`<div class="card"><b>${esc(r.judul||'(Tanpa Judul)')}</b><div class="sub">${esc(r.nama)} • ${esc(ssFmtD(r.tgl))} • ${esc(r.distrik)} • Nilai ${ssTotal(r)}</div>
@@ -3130,15 +3150,15 @@ function ssEdit(){
 
 const ssShrink=f=>new Promise(r=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const W=800,H=587,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/i.width,H/i.height),w=i.width*k,h=i.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(i,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.8))};i.src=u});
 
-function ssKeep(){if(!SSS.editId){D.ssDraft=SSS.cur;saveSoon()}}
+function ssKeep(){if(!SSS.editId){setSsDraft(SSS.cur);saveSoon()}}
 function ssGo(){render();window.scrollTo(0,0)}
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-ss]');if(!t)return;
-  if(!curUser()||!isMaster()){toast('Akses ditolak');return}
-  const a=t.dataset.ss,id=t.dataset.id,k=t.dataset.k,v=t.dataset.v,c=SSS.cur;
-  if(a==='new'){SSS.mode='edit';SSS.editId=null;SSS.cur=D.ssDraft||ssBlank();ssGo()}
-  else if(a==='edit'){SSS.cur=JSON.parse(JSON.stringify(ssList().find(x=>x.id===id)));SSS.editId=id;SSS.mode='edit';ssGo()}
+  const u=curUser();if(!u){toast('Akses ditolak');return}
+  const a=t.dataset.ss,id=t.dataset.id,k=t.dataset.k,v=t.dataset.v,c=SSS.cur,ownRec=id?mySsList().find(x=>x.id===id):null;
+  if(a==='new'){SSS.mode='edit';SSS.editId=null;SSS.cur=getSsDraft()||ssBlank();ssGo()}
+  else if(a==='edit'){if(!ownRec){toast('Akses ditolak');return}SSS.cur=JSON.parse(JSON.stringify(ownRec));SSS.editId=id;SSS.mode='edit';ssGo()}
   else if(a==='back'){SSS.mode='list';ssGo()}
   else if(a==='sample'){SSS.cur=ssSample();ssKeep();ssGo()}
   else if(a==='chip'){const s=c[k]||(c[k]=[]),i=s.indexOf(v);i<0?s.push(v):s.splice(i,1);t.classList.toggle('on');ssKeep()}
@@ -3148,22 +3168,22 @@ document.addEventListener('click',e=>{
   else if(a==='save'){
     if(!c.judul.trim()||!c.nama.trim()){toast('Lengkapi Nama Pembuat dan Judul Ide terlebih dahulu');return}
     const L=ssList();
-    if(SSS.editId){const i=L.findIndex(x=>x.id===SSS.editId);L[i]={...c,id:SSS.editId,t:L[i].t}}
-    else{L.push({...c,id:uid(),t:Date.now()});D.ssDraft=null}
+    if(SSS.editId){const i=L.findIndex(x=>x.id===SSS.editId&&(isMaster()||x.uid===u.id));if(i<0){toast('Akses ditolak');return}L[i]={...c,id:SSS.editId,t:L[i].t,uid:L[i].uid||u.id}}
+    else{L.push({...c,id:uid(),t:Date.now(),uid:u.id});setSsDraft(null)}
     save();SSS.mode='list';toast('Usulan SS berhasil disimpan');ssGo();
   }
-  else if(a==='del'){if(!twice(t,'Konfirmasi Hapus?'))return;D.ss=ssList().filter(x=>x.id!==id);save();render()}
+  else if(a==='del'){if(!ownRec){toast('Akses ditolak');return}if(!twice(t,'Konfirmasi Hapus?'))return;D.ss=ssList().filter(x=>x.id!==id);save();render()}
   else if(a==='xlscur')ssExport([c]);
-  else if(a==='xls1')ssExport([ssList().find(x=>x.id===id)]);
-  else if(a==='xlsall')ssExport(ssList().slice().sort((x,y)=>x.t-y.t));
+  else if(a==='xls1'){if(!ownRec){toast('Akses ditolak');return}ssExport([ownRec])}
+  else if(a==='xlsall'){const L=mySsList();if(!L.length){toast('Belum ada data SS');return}ssExport(L.slice().sort((x,y)=>x.t-y.t))}
 });
 document.addEventListener('input',e=>{
-  const k=e.target.dataset&&e.target.dataset.sf;if(!k||!SSS.cur||!isMaster())return;
+  const k=e.target.dataset&&e.target.dataset.sf;if(!k||!SSS.cur||!curUser())return;
   if(k.startsWith('d.')){(SSS.cur.dampak||(SSS.cur.dampak={}))[k.slice(2)]=e.target.value}else SSS.cur[k]=e.target.value;
   ssKeep();
 });
 document.addEventListener('change',async e=>{
-  if(e.target.id==='ss-foto'&&e.target.files[0]&&isMaster()){SSS.cur.foto=await ssShrink(e.target.files[0]);ssKeep();render()}
+  if(e.target.id==='ss-foto'&&e.target.files[0]&&curUser()){SSS.cur.foto=await ssShrink(e.target.files[0]);ssKeep();render()}
 });
 
 function ssXlsx(recs){
