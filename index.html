@@ -563,6 +563,19 @@ body.auth-locked #login-screen{display:flex}
 }
 .role-master{background:var(--prs);color:var(--pr);border:1px solid var(--prb)}
 .role-op{background:var(--oks);color:var(--ok)}
+.b-inf{background:rgba(37,99,235,.12);color:#2563eb}
+:root[data-theme="dark"] .b-inf{background:rgba(96,165,250,.16);color:#93c5fd}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--bd);background:var(--bg);color:var(--tx2)}
+.sync-dot{width:8px;height:8px;border-radius:99px;background:var(--mu);flex:0 0 8px}
+.sync-dot.ok{background:var(--ok)}
+.sync-dot.wa{background:var(--wa)}
+.sync-dot.ng{background:var(--ng)}
+.login-foot{margin-top:14px;text-align:center}
+.login-link{border:0;background:transparent;color:var(--mu);font:600 12.5px inherit;cursor:pointer;padding:6px 10px;border-radius:8px}
+.login-link:hover{color:var(--pr);background:var(--prs)}
+details.guide-box{margin-top:12px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--bg)}
+details.guide-box summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--tx)}
+details.guide-box ol{margin:8px 0 0 18px;padding:0;font-size:12px;color:var(--tx2);line-height:1.55}
 </style>
 </head>
 <body>
@@ -602,6 +615,8 @@ body.auth-locked #login-screen{display:flex}
 <div id="lightbox" onclick="this.className=''"><img id="lb-img" src=""></div>
 <div id="toast"></div>
 <div id="print-area"></div>
+<input type="file" id="pkt-file" accept=".json,.ma.json,.mainspect,application/json,*/*" multiple style="display:none">
+<input type="file" id="cfg-file" accept=".json,.ma.json,.mainspect,application/json,*/*" style="display:none">
 
 <script>
 if('serviceWorker' in navigator && location.protocol.startsWith('http') && !(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){
@@ -1058,17 +1073,27 @@ function defaultUsers(meta){
 }
 
 const uid=()=>Math.random().toString(36).slice(2,9);
+const defaultSync=()=>({url:'',ws:'mitrabara-ma',token:'',auto:true,lastSync:0,lastErr:''});
 const defaultState=()=>({
   insp:[],
   drafts:{},
   ss:[],
   ssDraft:null,
+  outbox:[],
+  deletedInsp:[],
+  deletedSs:[],
+  sync:defaultSync(),
   meta:{by:'',nik:'',role:'Electrical Technician',dept:'Maintenance Dept',shift:'Shift 1',sup:'Kriswantoro',eng:'Engineer Maintenance',theme:'auto',autoExcel:true},
   users:defaultUsers(),
   session:null
 });
 
 function ensureAuthState(st){
+  st.sync={...defaultSync(),...(st.sync||{})};
+  if(!Array.isArray(st.outbox))st.outbox=[];
+  if(!Array.isArray(st.deletedInsp))st.deletedInsp=[];
+  if(!Array.isArray(st.deletedSs))st.deletedSs=[];
+  if(!Array.isArray(st.ss))st.ss=[];
   if(!Array.isArray(st.users)||!st.users.some(u=>u.role==='master'&&u.active!==false)){
     const def=defaultUsers(st.meta);
     const cur=Array.isArray(st.users)?st.users:[];
@@ -1150,6 +1175,7 @@ function loginWith(ident,pass){
   S.tab=u.role==='master'?'home':'form';
   S.open=null;S.missing=[];
   save();
+  if(syncConfigured()&&D.sync.auto!==false)setTimeout(()=>syncNow({silent:true}),300);
   return {ok:true,user:u};
 }
 
@@ -1161,6 +1187,388 @@ function logout(){
   render();
   toast('Anda telah keluar dari sistem');
 }
+
+// ==========================================
+// HYBRID CLOUD SYNC & OFFLINE PACKET ENGINE
+// ==========================================
+let syncBusy=false,syncPromise=null,syncAgain=false;
+
+const syncWs=()=>String((D.sync&&D.sync.ws)||'mitrabara-ma').trim().replace(/[^a-zA-Z0-9_-]/g,'')||'mitrabara-ma';
+const syncBase=()=>String((D.sync&&D.sync.url)||'').trim().replace(/\/+\.json$/i,'').replace(/\/+$/,'');
+const syncConfigured=()=>!!(D.sync&&/^https?:\/\/[a-z0-9.-]+/i.test(syncBase()));
+const syncEndpoint=p=>{
+  const tok=String((D.sync&&D.sync.token)||'').trim();
+  return `${syncBase()}/ma_inspect/${syncWs()}/${p}.json${tok?'?auth='+encodeURIComponent(tok):''}`;
+};
+
+function encodeSyncCode(){
+  if(!syncConfigured())return '';
+  const payload=JSON.stringify({v:1,u:syncBase(),w:syncWs(),t:String((D.sync&&D.sync.token)||'').trim()});
+  return 'MASYNC1:'+btoa(unescape(encodeURIComponent(payload)));
+}
+
+function decodeSyncCode(raw){
+  const s=String(raw||'').trim();
+  if(!s)return null;
+  if(/^MASYNC1:/i.test(s)){
+    const obj=JSON.parse(decodeURIComponent(escape(atob(s.slice(8).trim()))));
+    if(!obj||!/^https?:\/\//i.test(String(obj.u||'')))return null;
+    return {url:String(obj.u).trim().replace(/\/+$/,''),ws:String(obj.w||'mitrabara-ma').trim()||'mitrabara-ma',token:String(obj.t||'').trim()};
+  }
+  if(s.startsWith('{')){
+    const obj=JSON.parse(s);
+    const u=obj.u||obj.url||'';
+    if(!/^https?:\/\//i.test(String(u)))return null;
+    return {url:String(u).trim().replace(/\/+$/,''),ws:String(obj.w||obj.ws||'mitrabara-ma').trim()||'mitrabara-ma',token:String(obj.t||obj.token||'').trim()};
+  }
+  if(/^https?:\/\//i.test(s))return {url:s.replace(/\/+\.json$/i,'').replace(/\/+$/,''),ws:syncWs(),token:String((D.sync&&D.sync.token)||'').trim()};
+  return null;
+}
+
+async function fetchJson(url,opts={},ms=12000){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
+  try{
+    const res=await fetch(url,{...opts,signal:ctrl.signal,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
+    const txt=await res.text();
+    if(!res.ok)throw new Error(`HTTP ${res.status}${txt?': '+txt.slice(0,90):''}`);
+    return txt?JSON.parse(txt):null;
+  }finally{clearTimeout(timer)}
+}
+
+function queueOutbox(kind,id){
+  if(!id)return;
+  const u=curUser(),idx=(D.outbox||(D.outbox=[])).findIndex(x=>x.kind===kind&&x.id===id);
+  const entry={kind,id,uid:u?u.id:'',at:Date.now(),err:''};
+  if(idx>=0)D.outbox[idx]=entry;else D.outbox.push(entry);
+}
+
+function myPendingCount(){
+  const u=curUser();
+  if(!u)return 0;
+  const ob=D.outbox||[];
+  if(u.role==='master')return ob.length;
+  return ob.filter(x=>!x.uid||x.uid===u.id).length;
+}
+
+function isRecordPending(kind,id){
+  return !!(D.outbox||[]).some(x=>x.kind===kind&&x.id===id);
+}
+
+function inspSyncMeta(r){
+  if(isRecordPending('insp',r.id)){
+    return (r.sync&&r.sync.packetAt)?{label:'Paket Offline • Antrean',cls:'b-inf'}:{label:'Antrean Sinkron',cls:'b-wa'};
+  }
+  if(r.sync&&r.sync.state==='synced')return {label:'Tersinkron',cls:'b-ok'};
+  if(r.sync&&r.sync.packetAt)return {label:'Paket Terkirim',cls:'b-inf'};
+  return {label:'Lokal Perangkat',cls:'b-mu'};
+}
+
+function mergeInspRecord(remote){
+  if(!remote||!remote.id)return false;
+  if((D.deletedInsp||[]).includes(remote.id))return false;
+  const rec=migrateRecord({...remote});
+  if(!rec.t&&rec.dt)rec.t=new Date(rec.dt).getTime()||Date.now();
+  const idx=D.insp.findIndex(x=>x.id===rec.id);
+  if(idx<0){
+    rec.sync={...(rec.sync||{}),state:rec.sync&&rec.sync.via==='packet'?'packet':'synced',at:Date.now(),via:rec.sync&&rec.sync.via?rec.sync.via:'cloud'};
+    D.insp.push(rec);
+    return true;
+  }
+  const cur=D.insp[idx];
+  const mergedDone=!!(cur.done||rec.done);
+  const preferRemoteDone=!!(rec.done&&(!cur.done||(rec.doneAt||'')>=(cur.doneAt||'')));
+  const next={
+    ...cur,
+    ...rec,
+    data:{...(cur.data||{}),...(rec.data||{})},
+    foto:(rec.foto&&rec.foto.length)?rec.foto:(cur.foto||[]),
+    sig:rec.sig||cur.sig||'',
+    done:mergedDone,
+    doneBy:preferRemoteDone?rec.doneBy:(cur.doneBy||rec.doneBy||''),
+    doneAt:preferRemoteDone?rec.doneAt:(cur.doneAt||rec.doneAt||''),
+    doneNote:preferRemoteDone?rec.doneNote:(cur.doneNote||rec.doneNote||''),
+    sync:{...(cur.sync||{}),...(rec.sync||{}),state:'synced',at:Date.now()}
+  };
+  D.insp[idx]=next;
+  return mergedDone!==!!cur.done;
+}
+
+function mergeSsRecord(remote){
+  if(!remote||!remote.id)return false;
+  if((D.deletedSs||[]).includes(remote.id))return false;
+  const L=ssList();
+  const idx=L.findIndex(x=>x.id===remote.id);
+  if(idx<0){
+    L.push({...remote,sync:{...(remote.sync||{}),state:(remote.sync&&remote.sync.via)||'synced',at:Date.now()}});
+    return true;
+  }
+  const cur=L[idx];
+  if((remote.updatedAt||remote.t||0)>=(cur.updatedAt||cur.t||0)){
+    L[idx]={...cur,...remote,sync:{...(cur.sync||{}),...(remote.sync||{}),state:'synced',at:Date.now()}};
+    return true;
+  }
+  return false;
+}
+
+function mergeRemoteUsers(remoteUsers){
+  if(!Array.isArray(remoteUsers)||!remoteUsers.some(u=>u&&u.role==='master'&&u.active!==false))return false;
+  const byId=new Map();
+  (D.users||[]).forEach(u=>{if(u&&u.id)byId.set(u.id,u)});
+  remoteUsers.forEach(ru=>{
+    if(ru&&ru.id&&ru.username)byId.set(ru.id,{...ru,active:ru.active!==false});
+  });
+  D.users=[...byId.values()];
+  const cur=curUser();
+  if(cur&&D.meta){syncUserMeta(cur)}
+  return !cur;
+}
+
+async function pushAdminState(){
+  if(!syncConfigured()||!isMaster())return;
+  try{
+    await fetchJson(syncEndpoint('users'),{method:'PUT',body:JSON.stringify(D.users||[])});
+    await fetchJson(syncEndpoint('meta_shared'),{method:'PUT',body:JSON.stringify({sup:D.meta.sup||'',eng:D.meta.eng||'',shift:D.meta.shift||'Shift 1',dept:D.meta.dept||'Fix Plant Maintenance',at:Date.now()})});
+  }catch(e){}
+}
+
+async function pushAllMasterToCloud(){
+  if(!isMaster()||!syncConfigured()){toast('Konfigurasi server cloud terlebih dahulu');return}
+  D.insp.forEach(r=>{if(!r.sync||r.sync.state!=='synced')queueOutbox('insp',r.id)});
+  ssList().forEach(r=>{if(!r.sync||r.sync.state!=='synced')queueOutbox('ss',r.id)});
+  save();
+  await pushAdminState();
+  await syncNow({silent:false,toastDone:'Seluruh data lokal berhasil disinkronkan ke Cloud'});
+}
+
+async function syncNow(opts={}){
+  if(!syncConfigured())return {ok:false,reason:'not_configured'};
+  if(navigator.onLine===false){
+    if(!opts.silent)toast('Perangkat sedang offline; data tetap aman di antrean');
+    return {ok:false,reason:'offline'};
+  }
+  if(syncBusy&&syncPromise){
+    syncAgain=true;
+    return await syncPromise;
+  }
+  syncBusy=true;
+  syncPromise=(async()=>{
+    let pushed=0,pulled=0,needLogout=false,changed=false;
+    try{
+      do{
+        syncAgain=false;
+        const master=isMaster(),u=curUser();
+        if(master){
+          for(const did of [...(D.deletedInsp||[])]){
+            await fetchJson(syncEndpoint('insp/'+did),{method:'DELETE'}).catch(()=>{});
+          }
+          D.deletedInsp=[];
+          for(const did of [...(D.deletedSs||[])]){
+            await fetchJson(syncEndpoint('ss/'+did),{method:'DELETE'}).catch(()=>{});
+          }
+          D.deletedSs=[];
+        }
+        const batch=[...(D.outbox||[])],doneKeys=new Set();
+        for(const item of batch){
+          const key=item.kind+':'+item.id;
+          const src=item.kind==='ss'?ssList().find(x=>x.id===item.id):D.insp.find(x=>x.id===item.id);
+          if(!src){doneKeys.add(key);continue}
+          const payload={...src,sync:{state:'synced',at:Date.now(),via:'cloud'}};
+          try{
+            await fetchJson(syncEndpoint((item.kind==='ss'?'ss':'insp')+'/'+src.id),{method:'PUT',body:JSON.stringify(payload)});
+            if(item.kind==='insp'){
+              const stObj={st:src.st,done:!!src.done,doneBy:src.doneBy||'',doneAt:src.doneAt||'',doneNote:src.doneNote||'',at:Date.now()};
+              await fetchJson(syncEndpoint(`status_by_uid/${src.uid||'local'}/${src.id}`),{method:'PUT',body:JSON.stringify(stObj)}).catch(()=>{});
+            }
+            src.sync=payload.sync;
+            doneKeys.add(key);
+            pushed++;changed=true;
+          }catch(err){
+            item.err=err&&err.message?err.message:'Gagal kirim';
+          }
+        }
+        D.outbox=(D.outbox||[]).filter(x=>!doneKeys.has(x.kind+':'+x.id));
+
+        const rUsers=await fetchJson(syncEndpoint('users'));
+        if(Array.isArray(rUsers)&&rUsers.length){
+          needLogout=mergeRemoteUsers(rUsers);
+          changed=true;
+        }else if(master&&(D.users||[]).length){
+          await fetchJson(syncEndpoint('users'),{method:'PUT',body:JSON.stringify(D.users)});
+        }
+
+        const rMeta=await fetchJson(syncEndpoint('meta_shared'));
+        if(rMeta&&typeof rMeta==='object'){
+          if(rMeta.sup)D.meta.sup=rMeta.sup;
+          if(rMeta.eng!=null)D.meta.eng=rMeta.eng;
+          changed=true;
+        }else if(master){
+          await fetchJson(syncEndpoint('meta_shared'),{method:'PUT',body:JSON.stringify({sup:D.meta.sup||'',eng:D.meta.eng||'',shift:D.meta.shift||'Shift 1',dept:D.meta.dept||'Fix Plant Maintenance',at:Date.now()})});
+        }
+
+        if(master){
+          const rInsp=await fetchJson(syncEndpoint('insp'));
+          if(rInsp&&typeof rInsp==='object'){
+            Object.values(rInsp).forEach(r=>{if(mergeInspRecord(r)){pulled++;changed=true}});
+            D.insp.sort((a,b)=>(b.t||0)-(a.t||0));
+          }
+          const rSs=await fetchJson(syncEndpoint('ss'));
+          if(rSs&&typeof rSs==='object'){
+            Object.values(rSs).forEach(r=>{if(mergeSsRecord(r)){pulled++;changed=true}});
+          }
+        }else if(u){
+          const rSt=await fetchJson(syncEndpoint('status_by_uid/'+u.id));
+          if(rSt&&typeof rSt==='object'){
+            D.insp.forEach(rec=>{
+              const s=rSt[rec.id];
+              if(s&&s.done&&!rec.done){
+                rec.done=true;rec.doneBy=s.doneBy||'Master';rec.doneAt=s.doneAt||'';rec.doneNote=s.doneNote||'Ditindaklanjuti';
+                changed=true;
+              }
+            });
+          }
+        }
+      }while(syncAgain||(D.outbox||[]).some(x=>!x.err));
+
+      D.sync.lastSync=Date.now();
+      D.sync.lastErr='';
+      save();
+      if(needLogout){
+        D.session=null;save();render();toast('Sesi diakhiri oleh Administrator');
+        return {ok:true,pushed,pulled};
+      }
+      const ae=document.activeElement;
+      const typing=S.tab==='form'&&ae&&ae.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if(changed&&!typing&&!$('sheet').classList.contains('on'))render();
+      else updateSyncBadges();
+      if(!opts.silent){
+        toast(opts.toastDone||`Sinkronisasi selesai (${pushed} terkirim, ${pulled} pembaruan)`);
+      }
+      return {ok:true,pushed,pulled};
+    }catch(err){
+      D.sync.lastErr=err&&err.message?err.message:'Gagal terhubung ke server';
+      save();
+      updateSyncBadges();
+      if(!opts.silent)toast('Sinkronisasi gagal: '+D.sync.lastErr);
+      return {ok:false,error:D.sync.lastErr};
+    }finally{
+      syncBusy=false;syncPromise=null;
+    }
+  })();
+  return await syncPromise;
+}
+
+function updateSyncBadges(){
+  document.querySelectorAll('[data-sync-cnt]').forEach(el=>{
+    const n=myPendingCount();
+    el.textContent=n?`${n} antrean`:'Tersinkron';
+  });
+}
+
+async function buildOfflinePacket(singleKind,singleId){
+  const u=curUser();if(!u)return;
+  let inspList=[],ssItems=[];
+  if(singleKind==='insp'&&singleId){
+    const r=myRecords().find(x=>x.id===singleId);
+    if(r)inspList=[r];
+  }else if(singleKind==='ss'&&singleId){
+    const r=mySsList().find(x=>x.id===singleId);
+    if(r)ssItems=[r];
+  }else{
+    const pendIds=new Set((D.outbox||[]).filter(x=>x.kind==='insp'&&(!x.uid||x.uid===u.id)).map(x=>x.id));
+    inspList=myRecords().filter(r=>pendIds.has(r.id));
+    if(!inspList.length)inspList=myRecords();
+    const pendSs=new Set((D.outbox||[]).filter(x=>x.kind==='ss'&&(!x.uid||x.uid===u.id)).map(x=>x.id));
+    ssItems=mySsList().filter(r=>pendSs.has(r.id));
+    if(!ssItems.length)ssItems=mySsList();
+  }
+  if(!inspList.length&&!ssItems.length){toast('Belum ada laporan untuk dikemas');return}
+  const now=Date.now();
+  inspList.forEach(r=>{r.sync={...(r.sync||{}),packetAt:now}});
+  ssItems.forEach(r=>{r.sync={...(r.sync||{}),packetAt:now}});
+  save();
+  const pkt={
+    type:'MA_INSPECT_PACKET',v:1,createdAt:now,
+    sender:{id:u.id,username:u.username,name:u.name||D.meta.by||u.username,nik:u.nik||D.meta.nik||'',role:u.role,dept:u.dept||D.meta.dept||'',shift:u.shift||D.meta.shift||''},
+    insp:inspList,ss:ssItems
+  };
+  const stamp=nowLocal().replace(/[:T]/g,'').slice(0,12);
+  const fname=`MA_Paket_${u.username}_${stamp}.ma.json`;
+  await saveBlobToDevice(new Blob([JSON.stringify(pkt)],{type:'application/json'}),fname);
+  render();
+}
+
+async function exportConfigPacket(){
+  if(!isMaster()){toast('Akses ditolak');return}
+  const pkt={
+    type:'MA_INSPECT_CONFIG',v:1,createdAt:Date.now(),
+    users:D.users||[],
+    meta_shared:{sup:D.meta.sup||'',eng:D.meta.eng||'',shift:D.meta.shift||'Shift 1',dept:D.meta.dept||'Fix Plant Maintenance'},
+    sync:syncConfigured()?{url:syncBase(),ws:syncWs(),token:String((D.sync&&D.sync.token)||'').trim(),auto:D.sync.auto!==false}:null
+  };
+  const stamp=nowLocal().replace(/[:T]/g,'').slice(0,12);
+  await saveBlobToDevice(new Blob([JSON.stringify(pkt)],{type:'application/json'}),`MA_Konfigurasi_Master_${stamp}.ma.json`);
+}
+
+async function importPacketFiles(fileList,mode='master'){
+  const files=[...(fileList||[])];
+  if(!files.length)return;
+  let addInsp=0,addSs=0,cfgCnt=0,senders=[];
+  for(const f of files){
+    try{
+      const p=JSON.parse(await f.text());
+      if(p&&p.type==='MA_INSPECT_CONFIG'){
+        if(Array.isArray(p.users))mergeRemoteUsers(p.users);
+        if(p.meta_shared){
+          if(p.meta_shared.sup)D.meta.sup=p.meta_shared.sup;
+          if(p.meta_shared.eng!=null)D.meta.eng=p.meta_shared.eng;
+        }
+        if(p.sync&&p.sync.url){
+          D.sync={...defaultSync(),...D.sync,...p.sync};
+        }
+        cfgCnt++;
+        continue;
+      }
+      if(mode==='configOnly')continue;
+      if(!isMaster())continue;
+      if(p&&p.type==='MA_INSPECT_PACKET'){
+        if(p.sender&&p.sender.name)senders.push(p.sender.name);
+        (p.insp||[]).forEach(r=>{
+          const rec={...r,sync:{...(r.sync||{}),state:'packet',via:'packet',at:Date.now()}};
+          if(mergeInspRecord(rec)){
+            addInsp++;
+            if(syncConfigured())queueOutbox('insp',rec.id);
+          }
+        });
+        (p.ss||[]).forEach(r=>{
+          const rec={...r,sync:{...(r.sync||{}),state:'packet',via:'packet',at:Date.now()}};
+          if(mergeSsRecord(rec)){
+            addSs++;
+            if(syncConfigured())queueOutbox('ss',rec.id);
+          }
+        });
+      }else if(p&&Array.isArray(p.insp)){
+        p.insp.forEach(r=>{if(mergeInspRecord({...r,sync:{state:'packet',via:'packet',at:Date.now()}}))addInsp++});
+      }
+    }catch(e){}
+  }
+  D.insp.sort((a,b)=>(b.t||0)-(a.t||0));
+  save();
+  if(addInsp||addSs){
+    if(syncConfigured()&&D.sync.auto!==false)syncNow({silent:true});
+    const fromTxt=senders.length?` dari ${[...new Set(senders)].join(', ')}`:'';
+    toast(`Berhasil menerima ${addInsp} laporan inspeksi & ${addSs} SS${fromTxt}`);
+    render();
+  }else if(cfgCnt){
+    if(syncConfigured()&&D.sync.auto!==false)await syncNow({silent:true});
+    render();
+    toast('Konfigurasi & daftar akun Master berhasil diterapkan');
+  }else{
+    toast(mode==='configOnly'?'Berkas konfigurasi tidak valid':'Tidak ada data baru pada berkas paket');
+  }
+}
+
+window.addEventListener('online',()=>{if(syncConfigured()&&D.sync.auto!==false)syncNow({silent:true})});
+setInterval(()=>{if(document.visibilityState==='visible'&&syncConfigured()&&D.sync.auto!==false&&navigator.onLine!==false&&curUser())syncNow({silent:true})},45000);
 
 let S={tab:isMaster()?'home':'form',appsSub:'launcher',slide:0,fid:FORMS[0].id,uq:'',ucat:'Semua',ust:'Semua',hq:'',hfid:'Semua',hst:'Semua',locQ:'',open:null,missing:[],installPrompt:null};
 let tm,saveTm,sigCtx=null,sigDrawing=false;
@@ -1840,6 +2248,21 @@ function home(){
     </div>`).join(''):`<div style="padding:12px 0 8px;text-align:center">${emptySvg}<div class="sub">Seluruh temuan telah ditindaklanjuti.</div></div>`}
   </div>
 
+  <div class="card">
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <div>
+        <b style="font-size:15px">Integrasi Data Inspector &amp; Master</b>
+        <div class="sub">${syncConfigured()?(D.sync.lastSync?'Sinkron terakhir: '+fdt(D.sync.lastSync):'Cloud terhubung • Ruang kerja: '+esc(syncWs())):'Mode lokal aktif — terima kiriman via Cloud atau Paket (.ma.json)'}</div>
+      </div>
+      <span class="sync-pill"><i class="sync-dot ${syncConfigured()?(D.sync.lastErr?'ng':myPendingCount()?'wa':'ok'):'mu'}"></i>${syncConfigured()?(D.sync.lastErr?'Kendala Jaringan':myPendingCount()?myPendingCount()+' Antrean':'Cloud Terhubung'):'Offline / Paket'}</span>
+    </div>
+    <div class="btn-row tri" style="margin-top:12px">
+      ${syncConfigured()?`<button class="btn ok sm" data-a="syncnow">Sinkronkan</button>`:`<button class="btn sm" data-a="syncsetup">Atur Cloud</button>`}
+      <button class="btn sec sm" data-a="importpkt">Terima Paket</button>
+      <button class="btn out sm" data-a="syncsetup">Pengaturan</button>
+    </div>
+  </div>
+
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-top"><span>Total Unit</span><span class="kpi-ic" style="background:var(--prs);color:var(--pr)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span></div><b>${ALL_UNITS.length}</b><div class="kpi-sub">9 kategori inspeksi</div></div>
     <div class="kpi"><div class="kpi-top"><span>Bulan Ini</span><span class="kpi-ic" style="background:var(--oks);color:var(--ok)"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></div><b>${st.bln}</b><div class="kpi-sub">${D.insp.length} total laporan</div></div>
@@ -1863,13 +2286,13 @@ function bumpUse(k){D.meta.use=D.meta.use||{};D.meta.use[k]=(D.meta.use[k]||0)+1
 function appList(){
   const master=isMaster();
   if(!master){
-    const myOpen=myRecords().filter(i=>i.st==='tindak'&&!i.done).length;
+    const myPend=myPendingCount();
     return [
       {id:'elec',n:'Inspeksi Electrical',sub:FORMS.length+' formulir • '+ALL_UNITS.length+' unit',at:'data-a="appopen" data-v="elec"'},
       {id:'mech',n:'Inspeksi Mekanik',sub:'Segera hadir',soon:1,at:'data-a="appopen" data-v="mech"'},
       {id:'job',n:'Jobcard',sub:'Laporan kerja',soon:1,at:'data-a="appopen" data-v="job"'},
       {id:'ss',n:'SS',sub:'Usulan perbaikan',at:'data-a="appopen" data-v="ss"'},
-      {id:'tasks',n:'Riwayat Kiriman',sub:'Arsip kiriman',bdg:myOpen,at:'data-a="tab" data-id="myship"'},
+      {id:'tasks',n:'Riwayat Terkirim',sub:'Status kiriman',bdg:myPend,at:'data-a="tab" data-id="myship"'},
       {id:'vid',n:'Kartu Identitas',sub:'ID Digital',at:'data-a="vidcard"'}
     ];
   }
@@ -1886,11 +2309,12 @@ function appList(){
     {id:'exp',n:'Ekspor Excel',sub:'Semua formulir',at:'data-a="xlsxall"'},
     {id:'search',n:'Pencarian',sub:'Unit & riwayat',at:'data-a="searchsheet"'},
     {id:'vid',n:'Kartu Identitas',sub:'ID Digital',at:'data-a="vidcard"'},
+    {id:'sync',n:'Integrasi Data',sub:syncConfigured()?'Cloud Terhubung':'Cloud & Paket',bdg:myPendingCount(),at:'data-a="syncsetup"'},
     {id:'set',n:'Pengaturan',sub:'Tema & data',at:'data-a="appsettings"'}
   ];
 }
 
-const ICONS3D={"elec": "<rect class=\"k1\" x=\"13\" y=\"5\" width=\"38\" height=\"54\" rx=\"4\"/><rect class=\"k3\" x=\"18\" y=\"10\" width=\"28\" height=\"44\" rx=\"2\"/><circle class=\"k2\" cx=\"26\" cy=\"19\" r=\"5\"/><circle class=\"k2\" cx=\"38\" cy=\"19\" r=\"5\"/><path class=\"ln\" d=\"M26 19l2.5-2.5M38 19l-2.5-2.5\"/><rect class=\"k2\" x=\"21\" y=\"29\" width=\"6\" height=\"10\" rx=\"1\"/><rect class=\"k2\" x=\"29\" y=\"29\" width=\"6\" height=\"10\" rx=\"1\"/><rect class=\"k2\" x=\"37\" y=\"29\" width=\"6\" height=\"10\" rx=\"1\"/><path class=\"ln\" d=\"M24 31v3M32 35v3M40 31v3\"/><path class=\"k4\" d=\"M34 41l-7 8h4l-2 6 8-9h-4z\"/>", "mech": "<rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\"/><rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\" transform=\"rotate(45 32 32)\"/><rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\" transform=\"rotate(90 32 32)\"/><rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\" transform=\"rotate(135 32 32)\"/><circle class=\"k1\" cx=\"32\" cy=\"32\" r=\"18\"/><circle class=\"k3\" cx=\"32\" cy=\"32\" r=\"10\"/><circle class=\"k2\" cx=\"32\" cy=\"32\" r=\"4.5\"/><path class=\"lw\" d=\"M19 27a14 14 0 017-9\"/>", "job": "<rect class=\"k1\" x=\"11\" y=\"8\" width=\"42\" height=\"52\" rx=\"5\"/><rect class=\"k2\" x=\"16\" y=\"15\" width=\"32\" height=\"40\" rx=\"2\"/><rect class=\"k4\" x=\"23\" y=\"4\" width=\"18\" height=\"11\" rx=\"3\"/><circle class=\"k2\" cx=\"32\" cy=\"9.5\" r=\"2\"/><rect class=\"k3\" x=\"20\" y=\"21\" width=\"6\" height=\"6\" rx=\"1\"/><path class=\"ln\" d=\"M21 24l2 2 3-4M30 24h13\"/><rect class=\"k3\" x=\"20\" y=\"31\" width=\"6\" height=\"6\" rx=\"1\"/><path class=\"ln\" d=\"M21 34l2 2 3-4M30 34h13\"/><rect class=\"k3\" x=\"20\" y=\"41\" width=\"6\" height=\"6\" rx=\"1\"/><path class=\"ln\" d=\"M30 44h9\"/>", "ss": "<path class=\"ln\" d=\"M9 21H4M55 21h5M14 8l-3-3M50 8l3-3\"/><path class=\"k4\" d=\"M32 7a15 15 0 00-8 27.7V41h16v-6.7A15 15 0 0032 7z\"/><path class=\"lw\" d=\"M23 18a10 10 0 014-6\"/><path class=\"ln\" d=\"M27 31l5-9 5 9\"/><rect class=\"k1\" x=\"24\" y=\"41\" width=\"16\" height=\"6\" rx=\"2\"/><rect class=\"k1\" x=\"26\" y=\"47\" width=\"12\" height=\"6\" rx=\"2.5\"/><path class=\"k1\" d=\"M29 53h6l-1 5h-4z\"/>", "units": "<rect class=\"k1\" x=\"6\" y=\"6\" width=\"23\" height=\"23\" rx=\"4\"/><rect class=\"k3\" x=\"35\" y=\"6\" width=\"23\" height=\"23\" rx=\"4\"/><rect class=\"k3\" x=\"6\" y=\"35\" width=\"23\" height=\"23\" rx=\"4\"/><rect class=\"k1\" x=\"35\" y=\"35\" width=\"23\" height=\"23\" rx=\"4\"/><path class=\"k4\" d=\"M19 11l-6 8h4l-1 6 7-9h-4z\"/><circle class=\"k2\" cx=\"46.5\" cy=\"17.5\" r=\"6\"/><path class=\"ln\" d=\"M46.5 17.5l3-3\"/><path class=\"ln\" d=\"M12 43h11M12 48h11M12 53h6\"/><circle class=\"k2\" cx=\"46.5\" cy=\"46.5\" r=\"6\"/><circle class=\"k1\" cx=\"46.5\" cy=\"46.5\" r=\"2\"/>", "kpi": "<path class=\"ln\" d=\"M8 6v50h50\"/><rect class=\"k1\" x=\"14\" y=\"34\" width=\"9\" height=\"22\" rx=\"1.5\"/><rect class=\"k3\" x=\"27\" y=\"24\" width=\"9\" height=\"32\" rx=\"1.5\"/><rect class=\"k1\" x=\"40\" y=\"30\" width=\"9\" height=\"26\" rx=\"1.5\"/><path class=\"ln\" d=\"M12 26l14-10 11 7 17-16M47 7h7v7\"/><circle class=\"k4\" cx=\"26\" cy=\"16\" r=\"3.2\"/><circle class=\"k4\" cx=\"37\" cy=\"23\" r=\"3.2\"/>", "tasks": "<rect class=\"k1\" x=\"9\" y=\"7\" width=\"46\" height=\"52\" rx=\"5\"/><rect class=\"k2\" x=\"14\" y=\"12\" width=\"36\" height=\"42\" rx=\"2\"/><rect class=\"k4\" x=\"24\" y=\"3\" width=\"16\" height=\"9\" rx=\"3\"/><path class=\"ln\" d=\"M19 23l3 3 5-6M19 35l3 3 5-6M19 47l3 3 5-6M33 23h12M33 35h12M33 47h12\"/>", "exp": "<path class=\"k2\" d=\"M16 5h22l13 13v37a4 4 0 01-4 4H16a4 4 0 01-4-4V9a4 4 0 014-4z\"/><path class=\"k3\" d=\"M38 5v13h13z\"/><path class=\"ln\" d=\"M12 30h39M12 41h22M12 52h22M24 30v29\"/><path class=\"ln\" d=\"M19 11l8 11M27 11l-8 11\" style=\"stroke:var(--g2);stroke-width:3.4\"/><circle class=\"k4\" cx=\"46\" cy=\"47\" r=\"12\"/><path class=\"ln\" d=\"M46 41v11M41.5 47.5l4.5 4.5 4.5-4.5\"/>", "search": "<path class=\"ln\" d=\"M40 40l17 17\" style=\"stroke:var(--g3);stroke-width:11\"/><path class=\"ln\" d=\"M40 40l17 17\" style=\"stroke:var(--g2);stroke-width:7\"/><circle class=\"k2\" cx=\"27\" cy=\"27\" r=\"19\" style=\"stroke:var(--g2);stroke-width:6\"/><path class=\"ln\" d=\"M19 34v-5M25 34v-10M31 34v-7M37 34v-12\" style=\"stroke-width:3\"/><path class=\"ln\" d=\"M15 22a13 13 0 017-7\" style=\"stroke:var(--prb);stroke-width:3\"/>", "vid": "<rect class=\"k1\" x=\"8\" y=\"6\" width=\"48\" height=\"52\" rx=\"5\"/><rect class=\"k2\" x=\"26\" y=\"2\" width=\"12\" height=\"7\" rx=\"3\"/><rect class=\"k4\" x=\"8\" y=\"12\" width=\"48\" height=\"6\"/><circle class=\"k2\" cx=\"32\" cy=\"29\" r=\"8\"/><path class=\"k3\" d=\"M17 50c1-9 8-13 15-13s14 4 15 13z\"/><path class=\"lw\" d=\"M22 54h20\"/>", "set": "<rect class=\"k1\" x=\"6\" y=\"12\" width=\"52\" height=\"7\" rx=\"3.5\"/><rect class=\"k1\" x=\"6\" y=\"29\" width=\"52\" height=\"7\" rx=\"3.5\"/><rect class=\"k1\" x=\"6\" y=\"46\" width=\"52\" height=\"7\" rx=\"3.5\"/><circle class=\"k2\" cx=\"20\" cy=\"15.5\" r=\"7\"/><circle class=\"k4\" cx=\"42\" cy=\"32.5\" r=\"7\"/><circle class=\"k2\" cx=\"28\" cy=\"49.5\" r=\"7\"/><circle class=\"k1\" cx=\"20\" cy=\"15.5\" r=\"2\"/><circle class=\"k1\" cx=\"42\" cy=\"32.5\" r=\"2\"/><circle class=\"k1\" cx=\"28\" cy=\"49.5\" r=\"2\"/>"};
+const ICONS3D={"elec": "<rect class=\"k1\" x=\"13\" y=\"5\" width=\"38\" height=\"54\" rx=\"4\"/><rect class=\"k3\" x=\"18\" y=\"10\" width=\"28\" height=\"44\" rx=\"2\"/><circle class=\"k2\" cx=\"26\" cy=\"19\" r=\"5\"/><circle class=\"k2\" cx=\"38\" cy=\"19\" r=\"5\"/><path class=\"ln\" d=\"M26 19l2.5-2.5M38 19l-2.5-2.5\"/><rect class=\"k2\" x=\"21\" y=\"29\" width=\"6\" height=\"10\" rx=\"1\"/><rect class=\"k2\" x=\"29\" y=\"29\" width=\"6\" height=\"10\" rx=\"1\"/><rect class=\"k2\" x=\"37\" y=\"29\" width=\"6\" height=\"10\" rx=\"1\"/><path class=\"ln\" d=\"M24 31v3M32 35v3M40 31v3\"/><path class=\"k4\" d=\"M34 41l-7 8h4l-2 6 8-9h-4z\"/>", "mech": "<rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\"/><rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\" transform=\"rotate(45 32 32)\"/><rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\" transform=\"rotate(90 32 32)\"/><rect class=\"k1\" x=\"28\" y=\"3\" width=\"8\" height=\"58\" rx=\"2\" transform=\"rotate(135 32 32)\"/><circle class=\"k1\" cx=\"32\" cy=\"32\" r=\"18\"/><circle class=\"k3\" cx=\"32\" cy=\"32\" r=\"10\"/><circle class=\"k2\" cx=\"32\" cy=\"32\" r=\"4.5\"/><path class=\"lw\" d=\"M19 27a14 14 0 017-9\"/>", "job": "<rect class=\"k1\" x=\"11\" y=\"8\" width=\"42\" height=\"52\" rx=\"5\"/><rect class=\"k2\" x=\"16\" y=\"15\" width=\"32\" height=\"40\" rx=\"2\"/><rect class=\"k4\" x=\"23\" y=\"4\" width=\"18\" height=\"11\" rx=\"3\"/><circle class=\"k2\" cx=\"32\" cy=\"9.5\" r=\"2\"/><rect class=\"k3\" x=\"20\" y=\"21\" width=\"6\" height=\"6\" rx=\"1\"/><path class=\"ln\" d=\"M21 24l2 2 3-4M30 24h13\"/><rect class=\"k3\" x=\"20\" y=\"31\" width=\"6\" height=\"6\" rx=\"1\"/><path class=\"ln\" d=\"M21 34l2 2 3-4M30 34h13\"/><rect class=\"k3\" x=\"20\" y=\"41\" width=\"6\" height=\"6\" rx=\"1\"/><path class=\"ln\" d=\"M30 44h9\"/>", "ss": "<path class=\"ln\" d=\"M9 21H4M55 21h5M14 8l-3-3M50 8l3-3\"/><path class=\"k4\" d=\"M32 7a15 15 0 00-8 27.7V41h16v-6.7A15 15 0 0032 7z\"/><path class=\"lw\" d=\"M23 18a10 10 0 014-6\"/><path class=\"ln\" d=\"M27 31l5-9 5 9\"/><rect class=\"k1\" x=\"24\" y=\"41\" width=\"16\" height=\"6\" rx=\"2\"/><rect class=\"k1\" x=\"26\" y=\"47\" width=\"12\" height=\"6\" rx=\"2.5\"/><path class=\"k1\" d=\"M29 53h6l-1 5h-4z\"/>", "units": "<rect class=\"k1\" x=\"6\" y=\"6\" width=\"23\" height=\"23\" rx=\"4\"/><rect class=\"k3\" x=\"35\" y=\"6\" width=\"23\" height=\"23\" rx=\"4\"/><rect class=\"k3\" x=\"6\" y=\"35\" width=\"23\" height=\"23\" rx=\"4\"/><rect class=\"k1\" x=\"35\" y=\"35\" width=\"23\" height=\"23\" rx=\"4\"/><path class=\"k4\" d=\"M19 11l-6 8h4l-1 6 7-9h-4z\"/><circle class=\"k2\" cx=\"46.5\" cy=\"17.5\" r=\"6\"/><path class=\"ln\" d=\"M46.5 17.5l3-3\"/><path class=\"ln\" d=\"M12 43h11M12 48h11M12 53h6\"/><circle class=\"k2\" cx=\"46.5\" cy=\"46.5\" r=\"6\"/><circle class=\"k1\" cx=\"46.5\" cy=\"46.5\" r=\"2\"/>", "kpi": "<path class=\"ln\" d=\"M8 6v50h50\"/><rect class=\"k1\" x=\"14\" y=\"34\" width=\"9\" height=\"22\" rx=\"1.5\"/><rect class=\"k3\" x=\"27\" y=\"24\" width=\"9\" height=\"32\" rx=\"1.5\"/><rect class=\"k1\" x=\"40\" y=\"30\" width=\"9\" height=\"26\" rx=\"1.5\"/><path class=\"ln\" d=\"M12 26l14-10 11 7 17-16M47 7h7v7\"/><circle class=\"k4\" cx=\"26\" cy=\"16\" r=\"3.2\"/><circle class=\"k4\" cx=\"37\" cy=\"23\" r=\"3.2\"/>", "tasks": "<rect class=\"k1\" x=\"9\" y=\"7\" width=\"46\" height=\"52\" rx=\"5\"/><rect class=\"k2\" x=\"14\" y=\"12\" width=\"36\" height=\"42\" rx=\"2\"/><rect class=\"k4\" x=\"24\" y=\"3\" width=\"16\" height=\"9\" rx=\"3\"/><path class=\"ln\" d=\"M19 23l3 3 5-6M19 35l3 3 5-6M19 47l3 3 5-6M33 23h12M33 35h12M33 47h12\"/>", "exp": "<path class=\"k2\" d=\"M16 5h22l13 13v37a4 4 0 01-4 4H16a4 4 0 01-4-4V9a4 4 0 014-4z\"/><path class=\"k3\" d=\"M38 5v13h13z\"/><path class=\"ln\" d=\"M12 30h39M12 41h22M12 52h22M24 30v29\"/><path class=\"ln\" d=\"M19 11l8 11M27 11l-8 11\" style=\"stroke:var(--g2);stroke-width:3.4\"/><circle class=\"k4\" cx=\"46\" cy=\"47\" r=\"12\"/><path class=\"ln\" d=\"M46 41v11M41.5 47.5l4.5 4.5 4.5-4.5\"/>", "search": "<path class=\"ln\" d=\"M40 40l17 17\" style=\"stroke:var(--g3);stroke-width:11\"/><path class=\"ln\" d=\"M40 40l17 17\" style=\"stroke:var(--g2);stroke-width:7\"/><circle class=\"k2\" cx=\"27\" cy=\"27\" r=\"19\" style=\"stroke:var(--g2);stroke-width:6\"/><path class=\"ln\" d=\"M19 34v-5M25 34v-10M31 34v-7M37 34v-12\" style=\"stroke-width:3\"/><path class=\"ln\" d=\"M15 22a13 13 0 017-7\" style=\"stroke:var(--prb);stroke-width:3\"/>", "vid": "<rect class=\"k1\" x=\"8\" y=\"6\" width=\"48\" height=\"52\" rx=\"5\"/><rect class=\"k2\" x=\"26\" y=\"2\" width=\"12\" height=\"7\" rx=\"3\"/><rect class=\"k4\" x=\"8\" y=\"12\" width=\"48\" height=\"6\"/><circle class=\"k2\" cx=\"32\" cy=\"29\" r=\"8\"/><path class=\"k3\" d=\"M17 50c1-9 8-13 15-13s14 4 15 13z\"/><path class=\"lw\" d=\"M22 54h20\"/>", "sync": "<path class=\"k1\" d=\"M16 40h32a11 11 0 001.5-21.9A15 15 0 0020 22a9.5 9.5 0 00-4 18z\"/><path class=\"lw\" d=\"M24 31h16M35 26l5 5-5 5M29 36l-5-5 5-5\"/><circle class=\"k4\" cx=\"48\" cy=\"49\" r=\"9\"/><path class=\"ln\" d=\"M44 49h8M48 45v8\"/>", "set": "<rect class=\"k1\" x=\"6\" y=\"12\" width=\"52\" height=\"7\" rx=\"3.5\"/><rect class=\"k1\" x=\"6\" y=\"29\" width=\"52\" height=\"7\" rx=\"3.5\"/><rect class=\"k1\" x=\"6\" y=\"46\" width=\"52\" height=\"7\" rx=\"3.5\"/><circle class=\"k2\" cx=\"20\" cy=\"15.5\" r=\"7\"/><circle class=\"k4\" cx=\"42\" cy=\"32.5\" r=\"7\"/><circle class=\"k2\" cx=\"28\" cy=\"49.5\" r=\"7\"/><circle class=\"k1\" cx=\"20\" cy=\"15.5\" r=\"2\"/><circle class=\"k1\" cx=\"42\" cy=\"32.5\" r=\"2\"/><circle class=\"k1\" cx=\"28\" cy=\"49.5\" r=\"2\"/>"};
 
 function icon3d(id){
   return `<svg viewBox="0 0 64 64">${ICONS3D[id]}</svg>`;
@@ -2087,11 +2511,12 @@ function formProgress(f,dr){
 }
 
 function form(){
+  const master=isMaster();
   const f=FMAP[S.fid]||FORMS[0];S.fid=f.id;
   const dr=getDraft(f.id),pg=formProgress(f,dr);
   const hasYtta=f.flat.some(x=>x.t==='ytta');
   const curLoc=f.locField?dr.data[f.locField]:f.locStatic;
-  const hasPrev=curLoc&&myRecords().some(i=>i.fid===f.id&&(f.locField?i.loc===curLoc:true));
+  const hasPrev=master&&curLoc&&myRecords().some(i=>i.fid===f.id&&(f.locField?i.loc===curLoc:true));
 
   return `
   <div class="pills">${FORMS.map(x=>`<button class="pill${x.id===f.id?' on':''}" data-a="pickform" data-id="${x.id}">${esc(x.short)}</button>`).join('')}</div>
@@ -2124,10 +2549,10 @@ function form(){
       <div class="sig-box"><canvas id="sig-pad"></canvas></div>
     </div>
   </div>
-  <label class="chk-inline">
+  ${master?`<label class="chk-inline">
     <input type="checkbox" id="auto-excel" ${D.meta.autoExcel!==false?'checked':''}>
     <span>Unduh file Excel (.xlsx) secara otomatis setelah laporan dikirim</span>
-  </label>
+  </label>`:''}
   <button class="btn" style="padding:14px" data-a="submitform">Kirim Laporan Inspeksi</button>`;
 }
 
@@ -2183,38 +2608,64 @@ function saveCurrentForm(){
     dt:dr.data[dtF.id]||nowLocal(),
     t:dr.data[dtF.id]?new Date(dr.data[dtF.id]).getTime()||Date.now():Date.now(),
     data:{...dr.data},foto:[...(dr.foto||[])],sig:dr.sig||'',
-    issues,st:issues.length?'tindak':'baik',done:false
+    issues,st:issues.length?'tindak':'baik',done:false,
+    sync:{state:syncConfigured()?'pending':'local',at:Date.now()}
   };
   if(master||(u&&u.nik==='')){D.meta.by=by;if(master)D.meta.nik=nik;}
   D.insp.unshift(rec);
+  queueOutbox('insp',rec.id);
   delete D.drafts[f.id];
   save();
 
-  if(D.meta.autoExcel!==false){
-    if(master)exportFormXlsx(f.id);
-    else exportFormXlsx(f.id,[rec]);
+  if(master&&D.meta.autoExcel!==false){
+    exportFormXlsx(f.id);
+  }
+  if(syncConfigured()&&D.sync.auto!==false){
+    setTimeout(()=>syncNow({silent:true}),120);
   }
 
-  S.tab=master?'hist':'myship';S.hfid=f.id;S.open=rec.id;
+  S.tab=master?'hist':'myship';S.hfid=f.id;S.open=master?rec.id:null;
   render();window.scrollTo(0,0);
-  sheet(`
-    <div style="text-align:center;padding:8px 0">
-      <div style="width:54px;height:54px;border-radius:99px;background:var(--oks);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:10px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h2 style="font-size:19px">Laporan Inspeksi Terkirim</h2>
-      <div class="sub" style="margin-top:4px">${esc(f.title)} • <b>${esc(loc)}</b></div>
-      <div class="sub" style="margin-top:2px">${issues.length?`${issues.length} parameter di luar standar terdeteksi`:'Seluruh parameter memenuhi standar'}</div>
-    </div>
-    <div class="btn-row" style="margin-top:16px">
-      <button class="btn ok" data-a="${master?'xlsxform':'xlsx1'}" data-id="${master?f.id:rec.id}">Unduh Excel (.xlsx)</button>
-      <button class="btn sec" data-a="${master?'printtbl':'printtbl1'}" data-id="${master?f.id:rec.id}">Cetak / PDF</button>
-      <button class="btn" data-a="waopen" data-id="${rec.id}">Kirim WhatsApp</button>
-      <button class="btn out" data-a="wa" data-id="${rec.id}">Salin Ringkasan</button>
-    </div>
-    <div class="btn-row" style="margin-top:8px">
-      <button class="btn sec" data-a="againform">Inspeksi Baru</button>
-      <button class="btn out" data-a="close">Tutup</button>
-    </div>
-  `);
+  if(master){
+    sheet(`
+      <div style="text-align:center;padding:8px 0">
+        <div style="width:54px;height:54px;border-radius:99px;background:var(--oks);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:10px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 style="font-size:19px">Laporan Inspeksi Tersimpan</h2>
+        <div class="sub" style="margin-top:4px">${esc(f.title)} • <b>${esc(loc)}</b></div>
+        <div class="sub" style="margin-top:2px">${issues.length?`${issues.length} parameter di luar standar terdeteksi`:'Seluruh parameter memenuhi standar'}</div>
+      </div>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn ok" data-a="xlsxform" data-id="${f.id}">Unduh Excel (.xlsx)</button>
+        <button class="btn sec" data-a="printtbl" data-id="${f.id}">Cetak / PDF</button>
+        <button class="btn" data-a="waopen" data-id="${rec.id}">Kirim WhatsApp</button>
+        <button class="btn out" data-a="wa" data-id="${rec.id}">Salin Ringkasan</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn sec" data-a="againform">Inspeksi Baru</button>
+        <button class="btn out" data-a="close">Tutup</button>
+      </div>
+    `);
+  }else{
+    const syncNote=syncConfigured()
+      ?(navigator.onLine!==false?'Laporan masuk antrean kirim dan sedang disinkronkan ke sistem Master.':'Perangkat offline — laporan disimpan di antrean dan akan otomatis terkirim saat terhubung internet.')
+      :'Laporan masuk antrean lokal. Hubungkan Server Cloud atau kirim paket offline ke Master.';
+    sheet(`
+      <div style="text-align:center;padding:8px 0">
+        <div style="width:54px;height:54px;border-radius:99px;background:var(--oks);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:10px"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 style="font-size:19px">Laporan Inspeksi Terkirim</h2>
+        <div class="sub" style="margin-top:4px">${esc(f.title)} • <b>${esc(loc)}</b></div>
+        <div class="sub" style="margin-top:6px;line-height:1.45">${syncNote}</div>
+      </div>
+      <div class="btn-row" style="margin-top:16px">
+        ${syncConfigured()?`<button class="btn" data-a="syncnow">Sinkronkan Sekarang</button>`:''}
+        <button class="btn sec" data-a="sendpkt1" data-id="${rec.id}">Kirim Paket Offline (.ma.json)</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn out" data-a="againform">Inspeksi Baru</button>
+        <button class="btn out" data-a="close">Tutup</button>
+      </div>
+    `);
+  }
 }
 
 function openResolveModal(id){
@@ -2228,8 +2679,9 @@ function openResolveModal(id){
 }
 
 function detailHtml(i){
+  if(!isMaster())return '';
   const f=FMAP[i.fid];if(!f)return '';
-  const master=isMaster();
+  const master=true;
   let lastPath='';
   const rows=f.flat.map(x=>{
     const p=x.path.join(' › ');
@@ -2288,10 +2740,15 @@ function histListHtml(){
   return previewHtml+list.map(i=>{
     const bc=i.st==='baik'?'b-ok':i.done?'b-mu':'b-ng';
     const bt=i.st==='baik'?'Baik':i.done?'Ditindaklanjuti':'Perlu Tindakan';
+    const sm=inspSyncMeta(i);
+    const viaTag=i.uname&&i.urole!=='master'?` • Akun: ${esc(i.uname)}`:'';
     return `<div class="card">
       <div class="row" style="cursor:pointer" data-a="open" data-id="${i.id}">
-        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')}</div></div>
-        <span class="badge ${bc}">${bt}</span>
+        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} (${esc(i.nik||'-')}) • ${esc(i.shift||'Shift 1')}${viaTag}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span class="badge ${bc}">${bt}</span>
+          ${i.sync&&i.sync.via?`<span class="badge ${sm.cls}" style="font-size:10px;padding:2px 8px">${i.sync.via==='packet'?'Paket Inspector':'Cloud Sync'}</span>`:''}
+        </div>
       </div>
       ${S.open===i.id?detailHtml(i):''}
     </div>`;
@@ -2310,7 +2767,11 @@ function hist(){
     </div>
     <div class="row" style="margin-top:10px;flex-wrap:wrap">
       <div class="pills" style="padding:0">${[['Semua','Semua'],['tindak','Perlu Tindakan'],['baik','Baik'],['done','Ditindaklanjuti']].map(x=>`<button class="pill${S.hst===x[0]?' on':''}" data-a="hst" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-      ${D.insp.length?`<button class="btn ok sm" data-a="xlsxall">Ekspor Excel (.xlsx)</button>`:''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${syncConfigured()?`<button class="btn sec sm" data-a="syncnow">Sinkronkan</button>`:''}
+        <button class="btn sec sm" data-a="importpkt">Terima Paket</button>
+        ${D.insp.length?`<button class="btn ok sm" data-a="xlsxall">Ekspor Excel (.xlsx)</button>`:''}
+      </div>
     </div>
   </div>
   <div id="hlist">${histListHtml()}</div>`;
@@ -2357,29 +2818,43 @@ function analytics(){
 
 function myship(){
   const list=myRecords();
+  const pend=myPendingCount();
+  const cfg=syncConfigured();
   return `
   <div class="card">
-    <div class="row">
+    <div class="row" style="flex-wrap:wrap;gap:10px">
       <div>
-        <b style="font-size:16px">Riwayat Kiriman (${list.length})</b>
-        <div class="sub">Dokumen laporan inspeksi yang telah dikirim</div>
+        <b style="font-size:16px">Riwayat Terkirim (${list.length})</b>
+        <div class="sub">${pend?`${pend} kiriman menunggu sinkronisasi ke Master`:'Ringkasan status pengiriman inspeksi Anda'}</div>
       </div>
-      <button class="btn sm" data-a="tab" data-id="form">+ Inspeksi</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="sync-pill"><i class="sync-dot ${cfg?(pend?'wa':'ok'):'ng'}"></i>${cfg?(pend?pend+' Antrean':'Cloud Terhubung'):'Mode Offline'}</span>
+        <button class="btn sm" data-a="tab" data-id="form">+ Inspeksi</button>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:12px">
+      ${cfg?`<button class="btn ok sm" data-a="syncnow">Sinkronkan Sekarang${pend?` (${pend})`:''}</button>`:`<button class="btn sec sm" data-a="openpair">Hubungkan Server Master</button>`}
+      ${list.length?`<button class="btn out sm" data-a="sendpkt">${pend?`Kirim Paket Antrean (${pend})`:'Kirim Paket Offline (.ma.json)'}</button>`:''}
     </div>
   </div>
   ${list.length?list.map(i=>{
     const bc=i.st==='baik'?'b-ok':i.done?'b-mu':'b-ng';
     const bt=i.st==='baik'?'Baik':i.done?'Ditindaklanjuti':'Perlu Tindakan';
+    const sm=inspSyncMeta(i);
+    const unsynced=isRecordPending('insp',i.id)||!(i.sync&&i.sync.state==='synced');
     return `<div class="card">
-      <div class="row" style="cursor:pointer" data-a="open" data-id="${i.id}">
-        <div><div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div><b>${esc(i.loc)}</b><div class="sub">${esc(i.by)} (${esc(i.nik)}) • ${esc(i.shift||'Shift 1')}</div></div>
-        <span class="badge ${bc}">${bt}</span>
+      <div class="row" style="align-items:flex-start">
+        <div style="min-width:0;flex:1">
+          <div class="code">${esc(FMAP[i.fid]?FMAP[i.fid].short:i.ftitle)} • ${fdt(i.dt)}</div>
+          <b>${esc(i.loc)}</b>
+          <div class="sub">${esc(i.by)} (${esc(i.nik||'-')}) • ${esc(i.shift||'Shift 1')}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <span class="badge ${bc}">${bt}</span>
+          <span class="badge ${sm.cls}">${sm.label}</span>
+        </div>
       </div>
-      <div class="btn-row" style="margin-top:12px">
-        <button class="btn ok sm" data-a="xlsx1" data-id="${i.id}">Unduh Excel (.xlsx)</button>
-        <button class="btn sm" data-a="waopen" data-id="${i.id}">Kirim WhatsApp</button>
-      </div>
-      ${S.open===i.id?detailHtml(i):''}
+      ${unsynced?`<div class="btn-row" style="margin-top:10px"><button class="btn sec sm" data-a="sendpkt1" data-id="${i.id}">Kirim Paket Offline (.ma.json)</button></div>`:''}
     </div>`;
   }).join(''):`<div class="card empty">Belum ada laporan inspeksi yang dikirim.<div style="margin-top:12px"><button class="btn sm" data-a="tab" data-id="form">Buat Inspeksi Baru</button></div></div>`}`;
 }
@@ -2414,6 +2889,7 @@ function profile(){
 
     <div class="hub-menu">
       ${master?item('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>','Manajemen Pengguna','manageusers',`${userCnt} pengguna aktif`):''}
+      ${master?item('<path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>','Integrasi &amp; Sinkronisasi Data','syncsetup',syncConfigured()?`Cloud Terhubung (${syncWs()})`:'Mode Offline / Paket (.ma.json)'):item('<path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>','Koneksi Server Master','openpair',syncConfigured()?`Terhubung ke Server Master`:'Mode Offline — Hubungkan atau impor konfigurasi')}
       ${item('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16c.8-1.5 2-2 3-2s2.2.5 3 2"/>','Kartu Identitas Digital','vidcard')}
       ${item('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>','Ubah Kata Sandi','changepass')}
       ${master?item('<path d="M4 20V10m6 10V4m6 16v-8m6 8V7"/>','Analitik Kinerja','openanalytics'):''}
@@ -2561,12 +3037,94 @@ function openAppSettings(){
   <button class="btn out" data-a="close">Tutup</button>`);
 }
 
+function openIntegrationSheet(){
+  if(!isMaster()){toast('Akses ditolak');return}
+  const cfg=syncConfigured(),code=encodeSyncCode(),pend=myPendingCount();
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Integrasi Data &amp; Sinkronisasi</h2>
+  <div class="sub" style="margin-bottom:12px">Hubungkan perangkat Inspector dan Master secara otomatis melalui Cloud atau paket offline (.ma.json).</div>
+
+  <div class="card">
+    <div class="row">
+      <b>Status Koneksi Server</b>
+      <span class="badge ${cfg?(D.sync.lastErr?'b-ng':'b-ok'):'b-mu'}">${cfg?(D.sync.lastErr?'Gagal Terhubung':'Terhubung'):'Belum Diatur'}</span>
+    </div>
+    <div class="sub" style="margin-top:6px">
+      ${D.sync.lastSync?`Sinkronisasi terakhir: <b>${fdt(D.sync.lastSync)}</b><br>`:''}
+      Antrean keluar: <b>${pend} item</b>${D.sync.lastErr?`<br><span style="color:var(--ng)">Catatan: ${esc(D.sync.lastErr)}</span>`:''}
+    </div>
+    <div class="lbl" style="margin-top:12px">URL Database Cloud (Firebase Realtime DB)</div>
+    <input id="sy-url" value="${esc(D.sync.url||'')}" placeholder="https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app" autocapitalize="none">
+    <div class="f-grid">
+      <div><label>Kode Ruang Kerja</label><input id="sy-ws" value="${esc(D.sync.ws||'mitrabara-ma')}" placeholder="mitrabara-ma" autocapitalize="none"></div>
+      <div><label>Token / Secret (Opsional)</label><input id="sy-tok" type="password" value="${esc(D.sync.token||'')}" placeholder="Kosongkan jika tanpa token"></div>
+    </div>
+    <label class="chk-inline" style="margin-top:12px">
+      <input type="checkbox" id="sy-auto" ${D.sync.auto!==false?'checked':''}>
+      <span>Sinkronisasi otomatis saat perangkat terhubung internet</span>
+    </label>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn" data-a="savesync">Simpan &amp; Uji Koneksi</button>
+      ${cfg?`<button class="btn ok" data-a="syncnow">Sinkronkan Sekarang</button>`:''}
+    </div>
+    ${cfg?`<div class="btn-row" style="margin-top:8px">
+      <button class="btn sec sm" data-a="copysynccode">Salin Kode Integrasi Inspector</button>
+      <button class="btn out sm" data-a="pushallcloud">Unggah Semua Data Lokal</button>
+    </div>`:''}
+    <details class="guide-box">
+      <summary>Panduan Setup Cloud Gratis (2 Menit)</summary>
+      <ol>
+        <li>Buka <b>console.firebase.google.com</b>, buat proyek gratis baru.</li>
+        <li>Pilih menu <b>Build → Realtime Database → Create Database</b> (lokasi Singapore / Asia Southeast 1).</li>
+        <li>Pada tab <b>Rules</b>, atur akses <code>.read</code> &amp; <code>.write</code> sesuai kebutuhan tim, lalu salin URL database pada tab <b>Data</b>.</li>
+        <li>Tempel URL di atas, tekan <b>Simpan &amp; Uji Koneksi</b>, lalu tekan <b>Salin Kode Integrasi</b> dan tempelkan kode tersebut di aplikasi Inspector.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Integrasi Offline Tanpa Internet (.ma.json)</div>
+    <div class="sub" style="margin-top:4px">Gunakan saat Inspector berada di area tanpa sinyal internet dan mengirim berkas paket melalui WhatsApp.</div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn sec sm" data-a="importpkt">Terima Paket Inspector (.ma.json)</button>
+      <button class="btn out sm" data-a="exportcfg">Kirim Konfigurasi &amp; Akun (.ma.json)</button>
+    </div>
+  </div>
+  <button class="btn out" data-a="close">Tutup</button>`);
+}
+
+function openPairSheet(){
+  const cfg=syncConfigured(),pend=myPendingCount();
+  sheet(`<h2 style="font-size:18px;margin-bottom:4px">Koneksi Server Master</h2>
+  <div class="sub" style="margin-bottom:12px">Hubungkan perangkat ke server Master untuk sinkronisasi otomatis laporan dan akun pengguna.</div>
+  <div class="card">
+    <div class="row">
+      <b>Status Koneksi</b>
+      <span class="badge ${cfg?'b-ok':'b-mu'}">${cfg?'Terhubung':'Mode Lokal'}</span>
+    </div>
+    <div class="sub" style="margin-top:6px">
+      ${cfg?`Ruang kerja: <b>${esc(syncWs())}</b>${D.sync.lastSync?` • Terakhir: ${fdt(D.sync.lastSync)}`:''}`:'Belum terhubung ke server Cloud Master.'}
+      ${pend?`<br>Antrean belum terkirim: <b>${pend} laporan</b>`:''}
+    </div>
+    <label>Tempel Kode Integrasi / URL Server Master</label>
+    <textarea id="pair-code" rows="3" placeholder="Tempel kode MASYNC1:... dari Master atau URL server">${cfg&&D.sync.url?esc(encodeSyncCode()):''}</textarea>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn" data-a="applypair">Hubungkan &amp; Sinkronkan</button>
+      ${cfg?`<button class="btn ok" data-a="syncnow">Sinkronkan Sekarang</button>`:''}
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn sec sm" data-a="importcfg">Impor File Konfigurasi (.ma.json)</button>
+      ${cfg?`<button class="btn dg sm" data-a="clearsync">Putus Koneksi</button>`:''}
+    </div>
+  </div>
+  <button class="btn out" data-a="close">Tutup</button>`);
+}
+
 function openPrivacySheet(){
   sheet(`<h2 style="font-size:18px;margin-bottom:8px">Informasi Aplikasi</h2>
   <div class="card">
-    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.6)</b>
+    <b>MA Inspect — PT Mitrabara Adiperdana Tbk (v1.7)</b>
     <div class="sub" style="margin-top:6px">Sistem Inspeksi Pemeliharaan Preventif PT Mitrabara Adiperdana Tbk.</div>
-    <div class="sub" style="margin-top:8px">• <b>Penyimpanan Lokal:</b> Data inspeksi, dokumentasi foto, tanda tangan digital, dan profil tersimpan secara lokal pada perangkat.<br>• <b>Ekspor Dokumen:</b> Berkas laporan <code>.xlsx</code> disimpan pada direktori <code>Documents/MA_Inspect/</code>.</div>
+    <div class="sub" style="margin-top:8px">• <b>Integrasi Data Hybrid:</b> Laporan inspeksi dan usulan SS dari Inspector masuk antrean offline dan otomatis disinkronkan ke Master saat online, atau dikirim melalui berkas paket <code>.ma.json</code>.<br>• <b>Ekspor Dokumen:</b> Akses rekapitulasi, detail pemeriksaan, dan ekspor <code>.xlsx</code> terpusat pada akun Administrator.</div>
   </div>
   <button class="btn out" data-a="close">Tutup</button>`);
 }
@@ -2714,6 +3272,9 @@ function renderLogin(){
       <div id="lg-err" class="login-err"></div>
       <button type="submit" class="btn" style="margin-top:18px;padding:13px">Masuk</button>
     </form>
+    <div class="login-foot">
+      <button type="button" class="login-link" data-a="openpair">${syncConfigured()?`● Server Terhubung (${esc(syncWs())}) • Atur Koneksi`:'Hubungkan ke Server Master / Sinkronkan Akun'}</button>
+    </div>
   </div>`;
 }
 
@@ -2823,7 +3384,7 @@ function twice(t,txt){
   return true;
 }
 
-const MASTER_ONLY=new Set(['slide','appssub','openapps','openanalytics','editprof','appsettings','searchsheet','ucat','hst','openhist','inspectunit','resolve','resok','del','xlsxform','xlsxfilt','xlsxall','printtbl','saveprofile','backup','seeddemo','clearall','manageusers','adduser','edituser','saveuser','toggleuser','deluser']);
+const MASTER_ONLY=new Set(['slide','appssub','openapps','openanalytics','editprof','appsettings','searchsheet','ucat','hst','openhist','open','copylast','inspectunit','resolve','resok','del','wa','waopen','xlsx1','xlsxform','xlsxfilt','xlsxall','printtbl','printtbl1','saveprofile','backup','seeddemo','clearall','manageusers','adduser','edituser','saveuser','toggleuser','deluser','syncsetup','savesync','copysynccode','pushallcloud','importpkt','exportcfg']);
 
 document.addEventListener('submit',e=>{
   if(e.target&&e.target.id==='login-form'){
@@ -2849,6 +3410,37 @@ document.addEventListener('click',async e=>{
   if(a==='togglepass'){
     const inp=$('lg-pass');
     if(inp)inp.type=inp.type==='password'?'text':'password';
+    return;
+  }
+  if(a==='close'){sheet();return}
+  if(a==='openpair'){openPairSheet();return}
+  if(a==='importcfg'){const el=$('cfg-file');if(el)el.click();return}
+  if(a==='clearsync'){
+    D.sync=defaultSync();
+    save();sheet();render();toast('Koneksi server diputuskan');
+    return;
+  }
+  if(a==='applypair'){
+    try{
+      const cfg=decodeSyncCode($('pair-code')?.value);
+      if(!cfg){toast('Kode integrasi atau URL tidak valid');return}
+      D.sync={...defaultSync(),...D.sync,url:cfg.url,ws:cfg.ws,token:cfg.token,auto:true,lastErr:''};
+      save();
+      toast('Menghubungkan & menyinkronkan...');
+      const res=await syncNow({silent:true});
+      sheet();render();
+      toast(res.ok?'Berhasil terhubung ke Server Master':'Koneksi tersimpan ('+(res.error||'cek jaringan')+')');
+    }catch(err){toast('Kode integrasi tidak valid')}
+    return;
+  }
+  if(a==='syncnow'){
+    if(!syncConfigured()){toast('Server sinkronisasi belum diatur');return}
+    toast('Menyinkronkan data...');
+    const res=await syncNow({silent:false});
+    if($('sheet').classList.contains('on')){
+      if(isMaster())openIntegrationSheet();
+      else openPairSheet();
+    }else if(res.ok)render();
     return;
   }
   const u=curUser();
@@ -2892,24 +3484,24 @@ document.addEventListener('click',async e=>{
       if(target.id!==u.id)target.role=role;
       if(pass)target.passHash=hashPass(target.username,pass);
       if(target.id===u.id)syncUserMeta(target);
-      save();openManageUsers();renderChrome();toast('Data pengguna diperbarui');
+      save();pushAdminState();openManageUsers();renderChrome();toast('Data pengguna diperbarui');
     }else{
       if(pass.length<4){toast('Kata sandi minimal 4 karakter');return}
       if(D.users.some(x=>x.username.toLowerCase()===uname)){toast('Username sudah terdaftar');return}
       D.users.push({id:'u_'+uid(),username:uname,name,nik,role,job,dept,shift,active:true,passHash:hashPass(uname,pass)});
-      save();openManageUsers();toast('Pengguna baru berhasil ditambahkan');
+      save();pushAdminState();openManageUsers();toast('Pengguna baru berhasil ditambahkan');
     }
   }
   else if(a==='toggleuser'){
     const target=D.users.find(x=>x.id===id);
     if(!target||target.id===u.id)return;
     target.active=target.active===false?true:false;
-    save();openManageUsers();toast(target.active?'Pengguna diaktifkan':'Pengguna dinonaktifkan');
+    save();pushAdminState();openManageUsers();toast(target.active?'Pengguna diaktifkan':'Pengguna dinonaktifkan');
   }
   else if(a==='deluser'){
     const target=D.users.find(x=>x.id===id);
     if(!target||target.id===u.id)return;
-    if(twice(t,'Konfirmasi Hapus?')){D.users=D.users.filter(x=>x.id!==id);save();openManageUsers();toast('Pengguna dihapus')}
+    if(twice(t,'Konfirmasi Hapus?')){D.users=D.users.filter(x=>x.id!==id);save();pushAdminState();openManageUsers();toast('Pengguna dihapus')}
   }
   else if(a==='savepass'){
     const oldP=$('cp-old').value,newP=$('cp-new').value,newP2=$('cp-new2').value;
@@ -2993,10 +3585,50 @@ document.addEventListener('click',async e=>{
     if(i){
       i.done=true;i.doneBy=($('res-by').value||D.meta.by||i.by).trim();
       i.doneNote=($('res-note').value||'Selesai ditindaklanjuti').trim();i.doneAt=nowLocal();
+      queueOutbox('insp',i.id);
       save();sheet();render();toast('Temuan ditandai selesai');
+      if(syncConfigured()&&D.sync.auto!==false)syncNow({silent:true});
     }
   }
-  else if(a==='del'){if(twice(t,'Konfirmasi Hapus?')){D.insp=D.insp.filter(x=>x.id!==id);save();render();toast('Riwayat dihapus')}}
+  else if(a==='del'){
+    if(twice(t,'Konfirmasi Hapus?')){
+      D.insp=D.insp.filter(x=>x.id!==id);
+      D.outbox=(D.outbox||[]).filter(x=>!(x.kind==='insp'&&x.id===id));
+      (D.deletedInsp||(D.deletedInsp=[])).push(id);
+      save();render();toast('Riwayat dihapus');
+      if(syncConfigured()&&D.sync.auto!==false)syncNow({silent:true});
+    }
+  }
+  else if(a==='syncsetup'){openIntegrationSheet()}
+  else if(a==='savesync'){
+    const url=String($('sy-url')?.value||'').trim().replace(/\/+\.json$/i,'').replace(/\/+$/,'');
+    const ws=String($('sy-ws')?.value||'mitrabara-ma').trim().replace(/[^a-zA-Z0-9_-]/g,'')||'mitrabara-ma';
+    const token=String($('sy-tok')?.value||'').trim();
+    const auto=!!$('sy-auto')?.checked;
+    if(url&&!/^https?:\/\/[a-z0-9.-]+/i.test(url)){toast('URL Database Firebase tidak valid');return}
+    D.sync={...defaultSync(),...D.sync,url,ws,token,auto,lastErr:''};
+    save();
+    if(url){
+      toast('Menguji koneksi & menyinkronkan...');
+      await pushAdminState();
+      const res=await syncNow({silent:true});
+      openIntegrationSheet();render();
+      toast(res.ok?'Server Cloud terhubung & tersinkron':'Gagal terhubung: '+(res.error||'cek URL/Rules'));
+    }else{
+      openIntegrationSheet();render();toast('Sinkronisasi Cloud dinonaktifkan');
+    }
+  }
+  else if(a==='copysynccode'){
+    const code=encodeSyncCode();
+    if(!code){toast('Atur URL Cloud terlebih dahulu');return}
+    if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Kode Integrasi disalin — bagikan ke Inspector')).catch(()=>prompt('Salin Kode Integrasi:',code));
+    else prompt('Salin Kode Integrasi:',code);
+  }
+  else if(a==='pushallcloud'){await pushAllMasterToCloud();openIntegrationSheet()}
+  else if(a==='importpkt'){const el=$('pkt-file');if(el)el.click()}
+  else if(a==='exportcfg'){await exportConfigPacket()}
+  else if(a==='sendpkt'){await buildOfflinePacket()}
+  else if(a==='sendpkt1'){await buildOfflinePacket('insp',id)}
   else if(a==='wa'){const i=myRecords().find(x=>x.id===id);if(i)copyWA(i)}
   else if(a==='waopen'){const i=myRecords().find(x=>x.id===id);if(i)sendWA(i)}
   else if(a==='xlsx1'){const i=myRecords().find(x=>x.id===id);if(i)exportFormXlsx(i.fid,[i])}
@@ -3019,7 +3651,7 @@ document.addEventListener('click',async e=>{
     D.meta.sup=$('p-sup').value.trim()||'Kriswantoro';
     D.meta.eng=$('p-eng').value.trim()||'';
     u.name=D.meta.by||u.name;u.nik=D.meta.nik;u.job=D.meta.role;u.dept=D.meta.dept;u.shift=D.meta.shift;
-    save();sheet();render();toast('Profil disimpan');
+    save();pushAdminState();sheet();render();toast('Profil disimpan');
   }
   else if(a==='backup'){
     downloadFile(`backup_inspeksi_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(D,null,2),'application/json');
@@ -3088,6 +3720,15 @@ document.addEventListener('change',async e=>{
     else{dr.foto.push(await shrink(t.files[0]));save();render()}
     t.value='';
   }
+  else if(t.id==='pkt-file'&&t.files&&t.files.length){
+    if(!isMaster()){toast('Akses ditolak');t.value='';return}
+    await importPacketFiles(t.files,'master');
+    t.value='';
+  }
+  else if(t.id==='cfg-file'&&t.files&&t.files.length){
+    await importPacketFiles(t.files,'configOnly');
+    t.value='';
+  }
   else if(t.id==='restore-file'&&t.files[0]){
     if(!isMaster()){toast('Akses ditolak');t.value='';return}
     try{
@@ -3121,11 +3762,25 @@ const ssSample=()=>({...ssBlank(),tgl:'2025-01-15',nama:'WAHYU SASONGKO AJI',pos
 
 function ssView(){
   if(SSS.mode==='edit')return ssEdit();
+  const master=isMaster();
   const L=mySsList().slice().sort((a,b)=>b.t-a.t);
   return `<div class="card"><div class="sst">SS — Usulan Perbaikan</div><div class="sub">${L.length} usulan tersimpan</div>
-  <div class="btn-row"><button class="btn" data-ss="new">+ Usulan Baru</button>${L.length?'<button class="btn ok" data-ss="xlsall">Ekspor Semua (.xlsx)</button>':''}</div></div>`
-  +L.map(r=>`<div class="card"><b>${esc(r.judul||'(Tanpa Judul)')}</b><div class="sub">${esc(r.nama)} • ${esc(ssFmtD(r.tgl))} • ${esc(r.distrik)} • Nilai ${ssTotal(r)}</div>
-  <div class="btn-row tri"><button class="btn sec sm" data-ss="edit" data-id="${r.id}">Ubah</button><button class="btn ok sm" data-ss="xls1" data-id="${r.id}">Excel</button><button class="btn dg sm" data-ss="del" data-id="${r.id}">Hapus</button></div></div>`).join('');
+  <div class="btn-row"><button class="btn" data-ss="new">+ Usulan Baru</button>${master&&L.length?'<button class="btn ok" data-ss="xlsall">Ekspor Semua (.xlsx)</button>':''}</div></div>`
+  +L.map(r=>{
+    const pend=isRecordPending('ss',r.id);
+    const synced=r.sync&&r.sync.state==='synced'&&!pend;
+    return `<div class="card">
+      <div class="row" style="align-items:flex-start">
+        <div style="min-width:0;flex:1"><b>${esc(r.judul||'(Tanpa Judul)')}</b><div class="sub">${esc(r.nama)} • ${esc(ssFmtD(r.tgl))} • ${esc(r.distrik)} • Nilai ${ssTotal(r)}</div></div>
+        <span class="badge ${pend?'b-wa':synced?'b-ok':'b-mu'}">${pend?'Antrean Sinkron':synced?'Tersinkron':'Lokal'}</span>
+      </div>
+      <div class="btn-row ${master?'tri':''}">
+        <button class="btn sec sm" data-ss="edit" data-id="${r.id}">Ubah</button>
+        ${master?`<button class="btn ok sm" data-ss="xls1" data-id="${r.id}">Excel</button>`:''}
+        <button class="btn dg sm" data-ss="del" data-id="${r.id}">Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function ssEdit(){
@@ -3145,7 +3800,7 @@ function ssEdit(){
   <div class="card"><div class="sst">Kriteria Penilaian (Skala 1–5)</div>${SS_KRIT.map((k,i)=>`<label>${k[0]}: ${k[1]}</label><div class="sssc">${[1,2,3,4,5].map(n=>`<button class="${(c.nilai||{})[i]==n?'on':''}" data-ss="sc" data-k="${i}" data-v="${n}">${n}</button>`).join('')}</div>`).join('')}
   <div style="margin-top:12px;font-weight:700">Total: <span id="ss-total">${ssTotal(c)}</span></div>
   <div class="ssg">${I('tglParaf','Tanggal paraf penilaian','date')}</div></div>
-  <div class="btn-row"><button class="btn" data-ss="save">Simpan Usulan</button><button class="btn ok" data-ss="xlscur">Ekspor Excel</button>${SSS.editId?'':'<button class="btn out" data-ss="sample">Muat Contoh Formulir</button>'}</div>`;
+  <div class="btn-row"><button class="btn" data-ss="save">Simpan Usulan</button>${isMaster()?'<button class="btn ok" data-ss="xlscur">Ekspor Excel</button>':''}${SSS.editId?'':'<button class="btn out" data-ss="sample">Muat Contoh Formulir</button>'}</div>`;
 }
 
 const ssShrink=f=>new Promise(r=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const W=800,H=587,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/i.width,H/i.height),w=i.width*k,h=i.height*k;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(i,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.8))};i.src=u});
@@ -3168,14 +3823,35 @@ document.addEventListener('click',e=>{
   else if(a==='save'){
     if(!c.judul.trim()||!c.nama.trim()){toast('Lengkapi Nama Pembuat dan Judul Ide terlebih dahulu');return}
     const L=ssList();
-    if(SSS.editId){const i=L.findIndex(x=>x.id===SSS.editId&&(isMaster()||x.uid===u.id));if(i<0){toast('Akses ditolak');return}L[i]={...c,id:SSS.editId,t:L[i].t,uid:L[i].uid||u.id}}
-    else{L.push({...c,id:uid(),t:Date.now(),uid:u.id});setSsDraft(null)}
-    save();SSS.mode='list';toast('Usulan SS berhasil disimpan');ssGo();
+    let savedId='';
+    if(SSS.editId){
+      const i=L.findIndex(x=>x.id===SSS.editId&&(isMaster()||x.uid===u.id));
+      if(i<0){toast('Akses ditolak');return}
+      savedId=SSS.editId;
+      L[i]={...c,id:savedId,t:L[i].t,updatedAt:Date.now(),uid:L[i].uid||u.id,uname:L[i].uname||u.username,sync:{state:syncConfigured()?'pending':'local',at:Date.now()}};
+    }else{
+      savedId=uid();
+      L.push({...c,id:savedId,t:Date.now(),updatedAt:Date.now(),uid:u.id,uname:u.username,sync:{state:syncConfigured()?'pending':'local',at:Date.now()}});
+      setSsDraft(null);
+    }
+    queueOutbox('ss',savedId);
+    save();
+    if(syncConfigured()&&D.sync.auto!==false)setTimeout(()=>syncNow({silent:true}),120);
+    SSS.mode='list';toast('Usulan SS berhasil disimpan');ssGo();
   }
-  else if(a==='del'){if(!ownRec){toast('Akses ditolak');return}if(!twice(t,'Konfirmasi Hapus?'))return;D.ss=ssList().filter(x=>x.id!==id);save();render()}
-  else if(a==='xlscur')ssExport([c]);
-  else if(a==='xls1'){if(!ownRec){toast('Akses ditolak');return}ssExport([ownRec])}
-  else if(a==='xlsall'){const L=mySsList();if(!L.length){toast('Belum ada data SS');return}ssExport(L.slice().sort((x,y)=>x.t-y.t))}
+  else if(a==='del'){
+    if(!ownRec){toast('Akses ditolak');return}
+    if(!twice(t,'Konfirmasi Hapus?'))return;
+    D.ss=ssList().filter(x=>x.id!==id);
+    D.outbox=(D.outbox||[]).filter(x=>!(x.kind==='ss'&&x.id===id));
+    if(isMaster())(D.deletedSs||(D.deletedSs=[])).push(id);
+    save();
+    if(isMaster()&&syncConfigured()&&D.sync.auto!==false)setTimeout(()=>syncNow({silent:true}),120);
+    render();
+  }
+  else if(a==='xlscur'){if(!isMaster()){toast('Akses ditolak');return}ssExport([c])}
+  else if(a==='xls1'){if(!isMaster()){toast('Akses ditolak');return}if(!ownRec){toast('Akses ditolak');return}ssExport([ownRec])}
+  else if(a==='xlsall'){if(!isMaster()){toast('Akses ditolak');return}const L=mySsList();if(!L.length){toast('Belum ada data SS');return}ssExport(L.slice().sort((x,y)=>x.t-y.t))}
 });
 document.addEventListener('input',e=>{
   const k=e.target.dataset&&e.target.dataset.sf;if(!k||!SSS.cur||!curUser())return;
